@@ -1,6 +1,6 @@
-const VERSION='2026-12-12.4';
+const VERSION='2026-12-12.5';
 const CACHE='japanisch-'+VERSION, FONTS='japanisch-fonts';
-const CORE=['./','index.html','manifest.webmanifest','kanji.json','strokes.json','grammar.json','words.json','kmap.json','kx.json','xlsx.full.min.js','icon-180.png','icon-192.png','icon-512.png','icon-512-maskable.png'];
+const CORE=['./','index.html','manifest.webmanifest','kanji.json','strokes.json','grammar.json','speak.json','words.json','kmap.json','kx.json','xlsx.full.min.js','icon-180.png','icon-192.png','icon-512.png','icon-512-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==FONTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
@@ -16,6 +16,8 @@ self.addEventListener('fetch',e=>{
   }
 });
 
+
+//bump
 
 //bump
 

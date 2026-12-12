@@ -227,6 +227,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 .seg button{background:var(--ai2);font-size:14px}.seg button[aria-pressed=true]{background:var(--ai);color:#fff}
 .gex{border-top:1px solid var(--line);padding:12px 0}
+.fc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .furi{font-size:.68em;color:var(--mute);font-weight:400;letter-spacing:0;display:inline}
 .gd p{margin:0 0 8px}.gd ul{margin:0 0 8px;padding-left:20px}.gd li{margin:4px 0;line-height:1.5}
 .ftog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ai2)}.ftog input{width:22px;height:22px;accent-color:var(--shu)}
@@ -255,7 +256,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 <main class="wrap hide" id="v-plan">
  <section class="card">
   <h2>Lernplan: 34 Wochen bis A2+</h2>
-  <p class="mute" style="margin:6px 0 0">Jeden Tag 4 Schritte: App, Lingodeer, Vokabelbox, Hören. Neue Lektionen kommen immer aus Lingodeer.</p>
+  <p class="mute" style="margin:6px 0 0">Jeden Tag 4 Schritte: Kanji, Lingodeer, Vokabelbox, Sprechen. Neue Lektionen kommen immer aus Lingodeer.</p>
   <div class="phases" id="phases"></div>
  </section>
  <section class="card">
@@ -326,7 +327,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.4. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.5. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -357,7 +358,8 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  </section>
  <section class="card" id="p-set">
   <h2>Einstellungen</h2>
-  <div class="fld"><label for="setK">Neue Kanji pro Werktag</label><input id="setK" type="number" min="1" max="15" inputmode="numeric"></div>
+  <div class="fld"><label for="setK">Neue Kanji pro Werktag (empfohlen: 3)</label><input id="setK" type="number" min="1" max="15" inputmode="numeric"></div>
+  <div class="fld"><label for="setSp">Neue Sätze zum Sprechen pro Tag</label><input id="setSp" type="number" min="0" max="10" inputmode="numeric"></div>
   <div class="fld"><label for="setW">Neue Wörter pro Tag (höchstens)</label><input id="setW" type="number" min="0" max="30" inputmode="numeric"></div>
   <div class="fld"><label for="setS">Planstart (Montag der Woche 1)</label><input id="setS" type="date"></div>
   <select id="setV" class="hide"><option value="device">iPhone-Stimme</option><option value="auto">auto</option></select>
@@ -426,11 +428,11 @@ const APPS={ld:{name:'LingoDeer',sc:'Lingodeer',store:'https://apps.apple.com/de
 const appUrl=k=>{const m=(S.set.links||{})[k];if(m==='store')return APPS[k].store;if(m==='sc')return 'shortcuts://run-shortcut?name='+encodeURIComponent(APPS[k].sc);return ''};
 const appBtn=(k,label,primary,id)=>{const u=appUrl(k),c=`btn${primary?'':' ghost'}`,i=id?` id="${id}"`:'';if(!u)return `<button class="${c}" data-setup="${k}"${i}>${label}</button>`;return u.startsWith('https:')?`<a class="${c}" href="${u}" target="_blank" rel="noopener"${i}>${label}</a>`:`<a class="${c}" href="${u}"${i}>${label}</a>`};
 const POD_URL='https://podcasts.apple.com/de/podcast/japanese-podcast-for-beginners-nihongo-con-teppei/id1471500012';
-const MAXQ=60,STEPS=['app','ld','vb','hr'],STEP_MIN={app:0,ld:10,vb:5,hr:5},STEP_ACT={app:'Lern-App',ld:'Lingodeer',vb:'Vokabelbox',hr:'Hören'};
+const MAXQ=60,STEPS=['app','ld','vb','hr'],STEP_MIN={app:0,ld:10,vb:5,hr:0},STEP_ACT={app:'Lern-App',ld:'Lingodeer',vb:'Vokabelbox',hr:'Sprechen'};
 
 /* ---------- state ---------- */
 const KEY='jp-lern-v1',SYNCKEY='jp-lern-synced';
-const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:5,wordsPerDay:10,mig:3},ld:{last:'',pct:33,n:0},pause:{days:{},applied:{},vac:null},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
+const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{},s:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:3,wordsPerDay:10,spPerDay:3,mig:4},ld:{last:'',pct:33,n:0},pause:{days:{},applied:{},vac:null},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
 let S=blank();
 function load(o){
  const b=blank();o=o||{};
@@ -440,9 +442,11 @@ function load(o){
  if(!Array.isArray(S.intro.k))S.intro.k=[];
  const pz=o.pause||{};S.pause={days:pz.days&&typeof pz.days==='object'?pz.days:{},applied:pz.applied&&typeof pz.applied==='object'?pz.applied:{},vac:pz.vac&&pz.vac.from?pz.vac:null};
  if((S.set.mig||0)<3){if(S.set.perDay===4)S.set.perDay=5;if(S.set.wordsPerDay===8)S.set.wordsPerDay=10;S.set.mig=3}
+ if(S.set.mig<4){if(S.set.perDay===5)S.set.perDay=3;if(!S.set.spPerDay)S.set.spPerDay=3;S.set.mig=4}
+ if(!S.intro.s||typeof S.intro.s!=='object')S.intro.s={};
 }
 try{const raw=localStorage.getItem(KEY);if(raw)load(JSON.parse(raw))}catch(e){}
-let K=[],KI={},ST={},G=[],WB=[],KM=null,W=[],WI={},ORDER=[];
+let SP=[],K=[],KI={},ST={},G=[],WB=[],KM=null,W=[],WI={},ORDER=[];
 let db=null,uid=null,dirty=new Set(),pushT=0,dbReady=false;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=(...secs)=>{const t=Date.now();for(const s of secs){S.ts[s]=t;dirty.add(s)}persist();clearTimeout(pushT);pushT=setTimeout(push,1200)};
@@ -514,6 +518,15 @@ const ivText=i=>i<=0?'heute nochmal':i===1?'morgen':i<30?'in '+i+' Tagen':'in '+
 const dueList=()=>{const t=TD();return Object.entries(S.srs).filter(([id,c])=>c.d<=t&&(id.startsWith('k:')?KI[id.slice(2)]:WI[id])).sort((a,b)=>a[1].d-b[1].d).map(([id])=>id)};
 function newKanjiToday(force){const t=TD();if(!force&&isPaused(fromNum(t)))return[];const done=S.intro.d[t]||0,I=introduced();const n=force?S.set.perDay:((wd(t)<5||!S.intro.k.length)?Math.max(0,S.set.perDay-done):0);return ORDER.filter(k=>!I.has(k.k)).slice(0,n)}
 function newWordsToday(force){const t=TD();if(!force&&isPaused(fromNum(t)))return[];const done=S.intro.w[t]||0;return unlocked().filter(x=>!S.srs[x.id]).slice(0,force?S.set.wordsPerDay:Math.max(0,S.set.wordsPerDay-done))}
+const SPI=id=>SP.find(x=>x.id===id);
+const MAXSP=12;
+function speakToday(force){
+ const t=TD(),due=Object.entries(S.srs).filter(([id,c])=>id.startsWith('s:')&&c.d<=t&&SPI(id)).sort((a,b)=>a[1].d-b[1].d).map(([id])=>id).slice(0,MAXSP);
+ const done=S.intro.s[t]||0,n=force?S.set.spPerDay:(isPaused(fromNum(t))?0:Math.max(0,(S.set.spPerDay||3)-done));
+ const nw=SP.filter(x=>!S.srs[x.id]).slice(0,n);
+ return{due,nw,total:due.length+nw.length};
+}
+const spLearned=()=>SP.filter(x=>S.srs[x.id]).length;
 const workToday=()=>{const due=dueList(),nk=newKanjiToday(false),nw=newWordsToday(false);return{due,nk,nw,total:Math.min(MAXQ,due.length)+nk.length+nw.length}};
 
 /* ---------- plan ---------- */
@@ -593,14 +606,15 @@ function renderHeute(){
  const days=Object.keys(S.log).filter(active).sort(),miss=missedDays(),paused=isPaused(t)&&!active(t),vac=S.pause.vac;
  const bkDue=Object.keys(S.srs).length>0&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5);
  $('#welcome').innerHTML=(bkDue?`<div class="banner"><b>Zeit für eine Sicherung.</b> Dein Fortschritt liegt nur auf diesem iPhone. <a href="#p-bk" data-jump-prof style="font-weight:700">Jetzt sichern</a></div>`:'')+(paused?'':miss.length>=2?`<div class="banner warm"><b>Willkommen zurück!</b> Du warst ${miss.length} Tage weg. Nichts nachholen: Mach einfach die Schritte von heute.<div style="margin-top:10px"><button class="btn ghost" data-pz="miss">Die ${miss.length} Tage als Pause werten</button></div><div class="mute" style="margin-top:6px;font-size:14px">Dann bleibt deine Serie erhalten und die Wiederholungen rücken nach hinten, als hättest du nur pausiert.</div></div>`:(vac&&vac.from>t&&TD()>=dayNum(vac.from)-3)?`<div class="banner"><b>Urlaub ab ${fmt(vac.from)}</b> ist eingetragen. Ab dann pausiert die App automatisch.</div>`:(!days.length?`<div class="banner"><b>Los geht's.</b> Drück einfach immer auf den roten Knopf. Die App sagt dir, was als Nächstes dran ist.</div>`:''));
- const st=stepsOf(t),wk2=workToday(),ldT=ldTask(w,dow),vb=vbTask(),hr=hearTask(w);
+ const st=stepsOf(t),wk2=workToday(),ldT=ldTask(w,dow),vb=vbTask(),sp=speakToday(false),hr={t:'Sprechen'};
  const appDone=!!st.app||wk2.total===0;
- const done=[appDone,!!st.ld,!!st.vb,!!st.hr],n=done.filter(Boolean).length,cur=done.indexOf(false);
+ const spDone=!!st.hr||sp.total===0;
+ const done=[appDone,!!st.ld,!!st.vb,spDone],n=done.filter(Boolean).length,cur=done.indexOf(false);
  ring(n);
  const min=Math.max(1,Math.round((Math.min(MAXQ,wk2.due.length)*15+wk2.nk.length*100+wk2.nw.length*20)/60));
  const titles=['Kanji und Wörter',ldT.t,vb.t,hr.t];
  if(cur<0){$('#nextLbl').textContent='Heute erledigt';$('#nextTitle').textContent='Stark, alle 4 Schritte!';$('#nextSub').textContent='Morgen geht es genau hier weiter.'}
- else{$('#nextLbl').textContent='Schritt '+(cur+1)+' von 4';$('#nextTitle').textContent=titles[cur];$('#nextSub').textContent=['ca. '+min+' Min. hier in der App','ca. 10 Min. in '+(ldT.mg?'Marugoto':'Lingodeer'),'ca. 5 Min. in der Vokabelbox','ca. 5 Min.'][cur]}
+ else{$('#nextLbl').textContent='Schritt '+(cur+1)+' von 4';$('#nextTitle').textContent=titles[cur];$('#nextSub').textContent=['ca. '+min+' Min. hier in der App','ca. 10 Min. in '+(ldT.mg?'Marugoto':'Lingodeer'),'ca. 5 Min. in der Vokabelbox','ca. '+Math.max(2,Math.round((sp.nw.length*70+sp.due.length*35)/60))+' Min. laut sprechen'][cur]}
  const cls=i=>done[i]?'done':i===cur?'cur':'';
  const parts=[];if(wk2.nk.length)parts.push(wk2.nk.length+' neue Kanji schreiben lernen');if(wk2.due.length)parts.push(Math.min(MAXQ,wk2.due.length)+' Wiederholungen');if(wk2.nw.length)parts.push(wk2.nw.length+' neue Wörter');
  const s1=st.app?`<p>Erledigt: ${dayLog(t).rv||0} Aufgaben geübt.${wk2.total?' Was neu dazugekommen ist, kommt morgen dran.':''}</p>`:appDone?'<p>Heute ist nichts fällig. Schritt erledigt.</p>':`<p>${parts.join(', ')}.${wk2.due.length>MAXQ?' Der Rest kommt morgen.':''}</p>`;
@@ -610,8 +624,8 @@ function renderHeute(){
  <li class="stepc ${cls(0)}"><div class="no">${done[0]?'✓':'1'}</div><div><h3>Kanji und Wörter</h3>${s1}<div class="acts"><button class="btn${cur===0?'':' ghost'}" data-go="1">${cur===0?'Jetzt lernen':'Lernen'}</button></div>${undo('app')}</div></li>
  <li class="stepc ${cls(1)}"><div class="no">${done[1]?'✓':'2'}</div><div><h3>${esc(ldT.t)}</h3><p>${esc(ldT.p)}</p>${ldT.c?`<div class="where">${esc(ldT.c)}</div>`:''}<div class="acts2">${ldT.mg?'<span></span>':appBtn('ld','Lingodeer öffnen',cur===1)}<button class="btn ghost" data-done="ld">Erledigt</button></div>${undo('ld')}</div></li>
  <li class="stepc ${cls(2)}"><div class="no">${done[2]?'✓':'3'}</div><div><h3>${esc(vb.t)}</h3><p>${esc(vb.p)}</p><div class="acts2">${appBtn('vb','Vokabelbox öffnen',cur===2)}<button class="btn ghost" data-done="vb">Erledigt</button></div>${undo('vb')}</div></li>
- <li class="stepc ${cls(3)}"><div class="no">${done[3]?'✓':'4'}</div><div><h3>${esc(hr.t)}</h3><p>${esc(hr.p)}</p><div class="acts2">${ext(3,'Podcast öffnen',POD_URL)}<button class="btn ghost" data-done="hr">Erledigt</button></div>${undo('hr')}</div></li>`;
- $('#bonus').innerHTML=cur<0?`<div class="banner"><b>Noch Lust?</b> Eine Bonusrunde mit ${S.set.perDay} weiteren Kanji oder eine zweite Lingodeer-Lektion.<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" data-go="bonus">Bonus-Kanji</button>${appBtn('ld','Lingodeer',false)}</div></div>`:'';
+ <li class="stepc ${cls(3)}"><div class="no">${done[3]?'✓':'4'}</div><div><h3>Sprechen</h3>${st.hr?`<p>Erledigt: ${dayLog(t).sp||0} Sätze laut gesprochen.</p>`:sp.total?`<p>${[sp.nw.length?sp.nw.length+(sp.nw.length===1?' neuer Satz':' neue Sätze'):'',sp.due.length?sp.due.length+' Wiederholungen':''].filter(Boolean).join(', ')}. Deutsch lesen, laut auf Japanisch sagen, Lösung hören, nachsprechen.</p>`:'<p>Heute ist nichts fällig. Schritt erledigt.</p>'}<div class="acts"><button class="btn${cur===3?'':' ghost'}" data-go="speak">${cur===3?'Jetzt sprechen':'Sprechen üben'}</button></div>${undo('hr')}</div></li>`;
+ $('#bonus').innerHTML=cur<0?`<div class="banner"><b>Noch Lust?</b> Bonus-Kanji, ${S.set.spPerDay} weitere Sätze sprechen oder eine Folge Podcast hören.<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" data-go="bonus">Bonus-Kanji</button><button class="btn ghost" data-go="spbonus">Mehr sprechen</button></div><a class="btn ghost" style="margin-top:8px" href="${POD_URL}" target="_blank" rel="noopener">Podcast: Nihongo con Teppei</a></div>`:'';
  if(paused){
   const v=inVac(t)?S.pause.vac:null;ring(0);
   $('#nextLbl').textContent=v?'Urlaubsmodus':'Pausentag';$('#nextTitle').textContent=v?'Schönen Urlaub!':'Heute ist Pause';$('#nextSub').textContent=v?(v.to?'Bis '+fmt(v.to)+'. ':'')+'Dein Fortschritt ist eingefroren.':'Dein Fortschritt ist eingefroren.';
@@ -625,11 +639,11 @@ function renderHeute(){
  $('#wkTitle').textContent=wk<1?'Woche 1 (Vorschau): zusätzlich':'Woche '+w+': zusätzlich';
  const ex=weekExtras(w);$('#wkTasks').innerHTML=ex.length?ex.map((x,i)=>taskRow(w,i,x)).join(''):'<p class="mute">Diese Woche nur die Tagesschritte.</p>';
  const I=introduced(),solid=Object.entries(S.srs).filter(([id,c])=>id.startsWith('k:')&&c.i>=21).length,wl=Object.keys(S.srs).filter(id=>id.startsWith('w:')&&WI[id]).length;
- const rows=[ldPhase()==='j1'?['Lingodeer Japanese 1 aufgefrischt',ldP().j1,LD1.length]:['Lingodeer Japanese 2',ldPct(),100,'%'],['Kanji gelernt',I.size,K.length],['Kanji gefestigt',solid,K.length],['Wörter im Training',wl,W.length],['Grammatik sitzt',gStat()[3],G.length]];
+ const rows=[ldPhase()==='j1'?['Lingodeer Japanese 1 aufgefrischt',ldP().j1,LD1.length]:['Lingodeer Japanese 2',ldPct(),100,'%'],['Kanji gelernt',I.size,K.length],['Kanji gefestigt',solid,K.length],['Wörter im Training',wl,W.length],['Sätze zum Sprechen',spLearned(),SP.length],['Grammatik sitzt',gStat()[3],G.length]];
  $('#progRows').innerHTML=rows.map(([l,a,b,u])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><span class="mute">${u?a+' %':a+' / '+b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`).join('');
 }
 $('#v-heute').addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){startSession(g.dataset.go==='bonus');return}
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='speak')startSpeak(false);else if(g.dataset.go==='spbonus')startSpeak(true);else startSession(g.dataset.go==='bonus');return}
  const d=e.target.closest('[data-done]');if(d){const k=d.dataset.done;if(k==='ld')ldDone();else if(k==='vb')vbDone();else{setStep(k,true);renderHeute();renderLog();toast('Schritt erledigt')}return}
  const u=e.target.closest('[data-undo]');if(u){setStep(u.dataset.undo,false);renderHeute();renderLog()}
 });
@@ -749,7 +763,7 @@ function matchStroke(user,exps,i,off,loose){
  return 'no';
 }
 window.__m={matchStroke,samplePath,resample,cen};
-window.__t=()=>({ldP,ldTask,ldPct,streak,curWeek,pauseCount,newKanjiToday,today,dayNum});
+window.__t=()=>({speakToday,ldP,ldTask,ldPct,streak,curWeek,pauseCount,newKanjiToday,today,dayNum});
 /* mode: 'watch' | 'trace' | 'recall'; returns controller */
 function makePad(host,ch,mode,onDone){
  const strokes=ST[ch]||[],N=strokes.length;
@@ -813,6 +827,11 @@ function startSession(bonus){
  if(!Q.length){toast('Gerade nichts zu lernen');return}
  openLesson();
 }
+function startSpeak(bonus){
+ const w=speakToday(bonus),Qs=[...w.nw.map(x=>({t:'sintro',id:x.id})),...shuffle(w.due.map(id=>({t:'sq',id}))),...w.nw.map(x=>({t:'sq',id:x.id,neu:1}))];
+ if(!Qs.length){toast(bonus?'Alle Sätze sind schon im Training':'Gerade nichts zu sprechen');return}
+ Q=Qs;qi=0;sess={start:Date.now(),done:0,bonus,ok:0,fail:new Set(),practice:false,speak:true};openLesson();
+}
 function startPractice(ch){Q=[{t:'kprac',c:ch}];qi=0;sess={start:Date.now(),done:0,bonus:true,ok:0,fail:new Set(),practice:true};openLesson()}
 function openLesson(){closeSheet();$('#lesson').classList.remove('hide');document.body.style.overflow='hidden';show()}
 const foot=h=>{$('#lFoot').innerHTML=h};
@@ -832,6 +851,8 @@ function show(){
  if(q.t==='kq')return kQuiz(q);
  if(q.t==='wintro')return wIntro(q);
  if(q.t==='wq')return wQuiz(q);
+ if(q.t==='sintro')return sIntro(q);
+ if(q.t==='sq')return sQuiz(q);
 }
 /* kanji learning stages: 0 look+watch, 1 trace, 2 recall (repeat recall if hints) */
 function kStage(q,stage){
@@ -932,10 +953,52 @@ function wQuiz(q){
  if(askR){const rO=shuffle([w.r,...pick(rPool.length>=3?rPool:others.filter(x=>x.r&&x.r!==w.r).map(x=>x.r),3,[w.r])]);$('#mcHost').innerHTML='<p class="mute" style="margin:6px 0 0">Wie liest man es?</p>';$('#mcHost').append(mc(rO.map(t=>({t,jp:1})),rO.indexOf(w.r),ok=>{if(!ok)wrong++;meaning()}))}
  else meaning();
 }
+/* ---------- speaking ---------- */
+let rec=null;
+const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function recStop(){if(rec&&rec.mr&&rec.mr.state==='recording')rec.mr.stop();if(rec&&rec.stream)rec.stream.getTracks().forEach(t=>t.stop())}
+function recUI(host){
+ if(!canRec()){host.innerHTML='';return}
+ let url=null;
+ const draw=state=>{host.innerHTML=state==='rec'?'<button class="btn ghost" id="recB">■ Aufnahme stoppen</button>':url?'<div class="two"><button class="btn ghost" id="recB">● Neu aufnehmen</button><button class="btn ghost" id="recP">▶ Anhören</button></div>':'<button class="btn ghost" id="recB">● Mich aufnehmen (freiwillig)</button>';
+  $('#recB').onclick=async()=>{if(state==='rec'){recStop();return}
+   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream),ch=[];rec={mr,stream};
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}));rec=null;draw('idle')};
+    mr.start();draw('rec')}catch(e){toast('Mikrofon nicht erlaubt. Du kannst auch ohne Aufnahme üben.');host.innerHTML=''}};
+  const p=$('#recP');if(p)p.onclick=()=>{try{new Audio(url).play()}catch(e){}}};
+ draw('idle');
+}
+const reg=x=>x.tp==='Freunde'?'locker, unter Freunden':x.tp==='Reise'&&/少々/.test(x.jp)?'hörst du vom Personal':'höflich';
+const spHint=x=>{const g=x.g&&G.find(y=>y.id===x.g);return g?`<div class="mute" style="margin-top:8px;font-size:14px">Grammatik: <span class="jp">${rb(g.t)}</span></div>`:''};
+function spAnswer(x){return `<div class="ans"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px"><span class="jp" style="font-size:22px;line-height:1.5">${rb(x.jp)}</span><button class="say" data-say="${esc(plain(x.jp))}" aria-label="Nochmal anhören">♪</button></div>${spHint(x)}</div>`}
+function sIntro(q){
+ const x=SPI(q.id);let n=0;
+ $('#fc').innerHTML=`<div class="kind"><span>Neuer Satz · ${esc(x.tp)} · ${reg(x)}</span></div><div class="prompt" style="margin-top:14px">${esc(x.de)}</div>${spAnswer(x)}<p class="mute" style="margin:14px 0 0">Hör zu und sprich den Satz <b>dreimal laut</b> nach. Achte auf Rhythmus und Melodie, nicht nur auf die Wörter.</p><div id="recHost" style="margin-top:12px"></div>`;
+ recUI($('#recHost'));say(plain(x.jp));
+ const upd=()=>{foot(n<3?`<button class="btn" id="nx">Nachgesprochen (${n}/3)</button>`:'<button class="btn" id="nx">Weiter</button>');$('#nx').onclick=()=>{if(n<3){n++;if(n<3)say(plain(x.jp));upd()}else{recStop();sess.done++;next()}}};upd();
+}
+function sQuiz(q){
+ const x=SPI(q.id);
+ $('#fc').innerHTML=`<div class="kind"><span>Sprechen · ${esc(x.tp)} · ${reg(x)}${q.neu?' · erste Abfrage':''}${q.again?' · nochmal':''}</span></div><div class="prompt" style="margin-top:14px">${esc(x.de)}</div><p class="mute" style="margin:10px 0 0">Sag den Satz <b>laut</b> auf Japanisch, bevor du aufdeckst.</p><div id="recHost" style="margin-top:12px"></div><div id="spA"></div>`;
+ recUI($('#recHost'));
+ foot('<button class="btn" id="nx">Lösung zeigen</button>');
+ $('#nx').onclick=()=>{recStop();$('#spA').innerHTML=spAnswer(x)+'<p class="mute" style="margin:10px 0 0">Sprich die Lösung einmal nach. Eine andere natürliche Formulierung zählt auch als richtig.</p>';say(plain(x.jp));
+  foot('<div class="mute" style="text-align:center;font-size:14px">Wie lief es?</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn ghost" data-sg="0">Nicht gewusst</button><button class="btn ghost" data-sg="1">Mit Fehlern</button><button class="btn" data-sg="2">Richtig</button></div>');
+  $('#lFoot').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b||q.done)return;q.done=1;$('#lFoot').onclick=null;const g=+b.dataset.sg;
+   grade(q.id,g);sess.done++;if(g)sess.ok++;
+   const t=today(),l={...dayLog(t)};l.sp=(l.sp||0)+1;S.log[t]=l;save('log','srs');
+   if(q.neu){const T=TD();S.intro.s[T]=(S.intro.s[T]||0)+1;save('meta')}
+   if(g===0&&!sess.fail.has(q.id)){sess.fail.add(q.id);Q.push({t:'sq',id:q.id,again:1})}
+   next()};
+  $('#spA').scrollIntoView({block:'nearest'})};
+}
 function next(){if(pad){pad.stop();pad=null}qi++;if(qi>=Q.length)finish();else show()}
-function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Math.max(1,Math.round((Date.now()-sess.start)/60000)),t=today(),l={...dayLog(t)};const a=l.a||[];l.rv=(l.rv||0)+sess.done;l.m=(l.m||0)+min;l.a=a.includes('Lern-App')?a:[...a,'Lern-App'];S.log[t]=l;save('log');sess.done=0;sess.start=Date.now();return min}
+function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Math.max(1,Math.round((Date.now()-sess.start)/60000)),t=today(),l={...dayLog(t)};const a=l.a||[];if(!sess.speak)l.rv=(l.rv||0)+sess.done;l.m=(l.m||0)+min;{const lb=sess.speak?'Sprechen':'Lern-App';l.a=a.includes(lb)?a:[...a,lb]}S.log[t]=l;save('log');sess.done=0;sess.start=Date.now();return min}
 function finish(){
  if(sess.practice){closeLesson();toast('Gut geübt');return}
+ if(sess.speak){recStop();const min=logSession();if(!sess.bonus)setStep('hr',true);
+  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${sess.done} Sätze laut gesprochen, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
+  $('#lBar').style.width='100%';$('#lCount').textContent='';foot('<button class="btn" id="doneB">Zurück</button>');$('#doneB').onclick=closeLesson;return}
  const min=logSession();if(!sess.bonus)setStep('app',true);
  const st=stepsOf(today()),ld=ldTask(planWeek(),wd(TD()));
  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu)">完</div><h2>Schritt 1 geschafft</h2><p class="mute">Ca. ${min} Min., automatisch ins Tagebuch eingetragen.</p>${!st.ld&&!ld.mg?`<div class="ans" style="text-align:center"><b>Weiter mit Schritt 2:</b><br>${esc(ld.t)}${ld.c?`<br><span class="mute">${esc(ld.c)}</span>`:''}</div>`:''}`;
@@ -944,7 +1007,7 @@ function finish(){
  $('#doneB').onclick=closeLesson;const tl=$('#toLd');if(tl)tl.addEventListener('click',()=>setTimeout(closeLesson,300));
 }
 function closeLesson(){if(pad){pad.stop();pad=null}$('#lesson').classList.add('hide');document.body.style.overflow='';render()}
-$('#lClose').onclick=()=>{const done=sess&&sess.done&&!sess.practice;logSession();closeLesson();if(done)toast('Pausiert. Den Rest findest du in Schritt 1.')};
+$('#lClose').onclick=()=>{const done=sess&&sess.done&&!sess.practice;recStop();logSession();closeLesson();if(done)toast(sess.speak?'Pausiert. Den Rest findest du in Schritt 4.':'Pausiert. Den Rest findest du in Schritt 1.')};
 
 /* ---------- app links ---------- */
 function setupSheet(k){
@@ -1081,7 +1144,7 @@ function renderLog(){
  $('#pParts').innerHTML=parts.map(([l,a,b,pc])=>`<div><div class="row"><span>${l}</span><span class="mute">${pc?a+' %':a+' / '+b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`).join('');
  const qa=all.reduce((a,l)=>a+(l.qa||0),0);
  let q14a=0,q14o=0;for(let n=t-13;n<=t;n++){const l=S.log[fromNum(n)];if(l){q14a+=l.qa||0;q14o+=l.qo||0}}
- $('#tStats').innerHTML=[[sk.n,'Tage in Folge',1],[best,'beste Serie'],[(Math.round(tot/6)/10).toLocaleString('de-DE')+' h','Lernzeit gesamt'],[q14a?Math.round(q14o/q14a*100)+' %':'–','auf Anhieb richtig (14 Tage)'],[S.intro.k.length,'Kanji geschrieben'],[full,'Tage mit 4/4'],[days,'Lerntage'],[qa,'Abfragen gesamt'],[all.reduce((a,l)=>a+(l.vbn||0),0),'Vokabelbox-Karten'],[pauseCount(),'Pausentage']].map(([b,s,h])=>`<div class="tile${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#tStats').innerHTML=[[sk.n,'Tage in Folge',1],[best,'beste Serie'],[(Math.round(tot/6)/10).toLocaleString('de-DE')+' h','Lernzeit gesamt'],[q14a?Math.round(q14o/q14a*100)+' %':'–','auf Anhieb richtig (14 Tage)'],[S.intro.k.length,'Kanji geschrieben'],[full,'Tage mit 4/4'],[days,'Lerntage'],[qa,'Abfragen gesamt'],[all.reduce((a,l)=>a+(l.sp||0),0),'Sätze gesprochen'],[all.reduce((a,l)=>a+(l.vbn||0),0),'Vokabelbox-Karten'],[pauseCount(),'Pausentage']].map(([b,s,h])=>`<div class="tile${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
  const start=t-55,cum=[];let base=0;for(const [d,c] of Object.entries(S.intro.d||{}))if(+d<start)base+=c;
  for(let n=start;n<=t;n++){base+=(S.intro.d||{})[n]||0;cum.push(base)}
  drawArea($('#chKanji'),cum,i=>fmt(fromNum(start+i)));
@@ -1094,7 +1157,7 @@ function renderLog(){
  for(let i=7;i>=0;i--){const s=mon-i*7;let m=0;for(let d=0;d<7;d++){const l=S.log[fromNum(s+d)];if(l)m+=l.m||0}wb+=`<div><span class="mute">ab ${fmt(fromNum(s))}</span><div class="bar"><i style="width:${Math.min(100,m/175*100)}%"></i></div><span>${m} Min.</span></div>`}
  $('#wkBars').innerHTML=wb;
  const list=[...keys].reverse().filter(k=>active(k)||S.log[k].n).slice(0,30);
- $('#logList').innerHTML=list.length?list.map(k=>{const l=S.log[k];return `<li><div class="row" style="justify-content:space-between"><b>${new Date(dayNum(k)*864e5).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</b><span>${dayScore(k)}/4 · ${l.m||0} Min.${l.qa?' · '+Math.round((l.qo||0)/l.qa*100)+' % richtig':''}${l.vbn?' · '+l.vbn+' Vokabelbox-Karten':''}</span></div>${(l.a||[]).length?`<div class="mute">${l.a.map(esc).join(' · ')}</div>`:''}${l.n?`<div>${esc(l.n)}</div>`:''}</li>`}).join(''):'<li class="mute">Noch keine Einträge. Sie entstehen automatisch, sobald du Schritte erledigst.</li>';
+ $('#logList').innerHTML=list.length?list.map(k=>{const l=S.log[k];return `<li><div class="row" style="justify-content:space-between"><b>${new Date(dayNum(k)*864e5).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</b><span>${dayScore(k)}/4 · ${l.m||0} Min.${l.qa?' · '+Math.round((l.qo||0)/l.qa*100)+' % richtig':''}${l.sp?' · '+l.sp+' Sätze gesprochen':''}${l.vbn?' · '+l.vbn+' Vokabelbox-Karten':''}</span></div>${(l.a||[]).length?`<div class="mute">${l.a.map(esc).join(' · ')}</div>`:''}${l.n?`<div>${esc(l.n)}</div>`:''}</li>`}).join(''):'<li class="mute">Noch keine Einträge. Sie entstehen automatisch, sobald du Schritte erledigst.</li>';
  $('#tDate').value=today();$('#tDate').max=today();
 }
 function chartBox(svg){const w=Math.max(260,Math.round(svg.getBoundingClientRect().width)||320),h=150;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return{w,h,l:42,r:10,t:16,b:22}}
@@ -1179,8 +1242,8 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  if(!ok(f)){toast('Bitte ein Startdatum wählen');return}if(to&&(!ok(to)||to<f)){toast('Das Enddatum liegt vor dem Start');return}
  if(to&&to<today()){pauseDays(Array.from({length:dayNum(to)-dayNum(f)+1},(_,i)=>fromNum(dayNum(f)+i)));toast('Vergangene Tage als Pause eingetragen');return}
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
-function renderSettings(){renderBk();$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
-$('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
+function renderSettings(){renderBk();$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+$('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,spPerDay:Math.min(10,Math.max(0,Math.round(+$('#setSp').value)||0)),furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
 $('#sndTest').onclick=()=>{const o=$('#sndOut');o.textContent=ttsInfo+' · spreche …';say('こんにちは、にほんご',m=>{o.textContent=m})};
 
@@ -1190,7 +1253,7 @@ const ONB=[
  ['書','Schritt 1: Kanji schreiben lernen','Jedes neue Kanji lernst du in 3 Stufen: Strichfolge anschauen, nachzeichnen, aus dem Kopf schreiben. Später fragt die App ab, statt nur aufzudecken. So weißt du, ob es wirklich sitzt.'],
  ['文','Schritt 2 und 3: Lingodeer und Vokabelbox','Neue Lektionen lernst du in Lingodeer, deine Vokabeln wiederholst du in der Vokabelbox. Die App sagt dir, was dran ist, du hakst danach ab.'],
  ['箱','Deine Vokabeln','Damit die Kanji zu deinem Wortschatz passen: Exportiere in der Vokabelbox alle Boxen als Excel und importiere die Datei im Profil unter „Vokabelbox-Import“. Die Vokabeln bleiben nur auf diesem iPhone.'],
- ['耳','Schritt 4: Hören','5 Minuten Podcast auf Japanisch. Verpasste Tage holst du nie nach, du machst einfach am nächsten Tag weiter.']];
+ ['話','Schritt 4: Sprechen','Alltagssätze auf Deutsch lesen, laut auf Japanisch sagen, Lösung hören und nachsprechen. Wer will, nimmt sich auf und vergleicht. Verpasste Tage holst du nie nach.']];
 function onboarding(i=0){
  const [k,t,p]=ONB[i];
  openSheet(`<div style="text-align:center"><div class="bigk jp" style="margin:0 auto">${k}</div><div class="mute" style="margin-top:12px">${i+1} von ${ONB.length}</div><h2 style="margin-top:4px">${t}</h2><p>${p}</p><button class="btn" id="onbN">${i<ONB.length-1?'Weiter':'Los geht\'s'}</button></div>`,true);
@@ -1213,8 +1276,8 @@ function rebuildFromScratch(){K=BASE.k.map(x=>({...x}));KI=Object.fromEntries(K.
 (async()=>{
  route();initTts();
  try{
-  const [k,g,w,st]=await Promise.all(['kanji.json','grammar.json','words.json','strokes.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})));
-  BASE={k,st};G=g;WB=w;
+  const [k,g,w,st,sp]=await Promise.all(['kanji.json','grammar.json','words.json','strokes.json','speak.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})));
+  BASE={k,st};G=g;WB=w;SP=sp.map(([n,tp,de,jp,g])=>({id:'s:'+n,tp,de,jp,g}));
   rebuildFromScratch();
   if(!S.onb)onboarding(0);
  }catch(e){setSync('Daten konnten nicht geladen werden. Bitte neu öffnen.');return}
