@@ -227,6 +227,10 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 .seg button{background:var(--ai2);font-size:14px}.seg button[aria-pressed=true]{background:var(--ai);color:#fff}
 .gex{border-top:1px solid var(--line);padding:12px 0}
+.furi{font-size:.68em;color:var(--mute);font-weight:400;letter-spacing:0;display:inline}
+.gd p{margin:0 0 8px}.gd ul{margin:0 0 8px;padding-left:20px}.gd li{margin:4px 0;line-height:1.5}
+.ftog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ai2)}.ftog input{width:22px;height:22px;accent-color:var(--shu)}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.chk input{width:22px;height:22px;accent-color:var(--shu)}
 .gex .q{font-size:17px}.gex .a{font-size:20px;margin-top:6px}
 </style>
 <main class="wrap hide" id="v-grammatik">
@@ -322,7 +326,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.3. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.4. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -359,6 +363,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <select id="setV" class="hide"><option value="device">iPhone-Stimme</option><option value="auto">auto</option></select>
   <div class="fld"><label for="setLd">Lingodeer-Knopf öffnet</label><select id="setLd"><option value="">Noch nicht eingerichtet</option><option value="sc">Kurzbefehl „Lingodeer“ (direkt)</option><option value="store">App Store</option></select></div>
   <div class="fld"><label for="setVb">Vokabelbox-Knopf öffnet</label><select id="setVb"><option value="">Noch nicht eingerichtet</option><option value="sc">Kurzbefehl „Vokabelbox“ (direkt)</option><option value="store">App Store</option></select></div>
+  <label class="chk"><input type="checkbox" id="setF"> Bei Kanji die Lesung in Klammern zeigen (Grammatik)</label>
   <button class="btn" id="setSave">Einstellungen speichern</button>
   <button class="btn ghost" id="sndTest" style="margin-top:10px">Ton testen: こんにちは</button>
   <p class="mute" id="sndOut" aria-live="polite" style="margin:8px 0 0"></p>
@@ -402,6 +407,10 @@ nav a[aria-current=page]{color:var(--shu)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KAN=/[一-鿿々]/g,KANA=/^[぀-ヿー]+$/;
+const RUBY=/([一-鿿々〆ヶ]+)\{([^}]*)\}/g;
+const plain=v=>String(v??'').replace(RUBY,'$1');
+const rb=v=>{const on=S.set.furi!==0;let o='',i=0;String(v??'').replace(RUBY,(m,k,r,p)=>{o+=esc(String(v).slice(i,p))+esc(k)+(on?`<span class="furi">（${esc(r)}）</span>`:'');i=p+m.length;return m});return o+esc(String(v??'').slice(i))};
+const rbBlock=d=>{const L=Array.isArray(d)?d:[d];let h='',ul=[];const fl=()=>{if(ul.length){h+='<ul>'+ul.map(x=>'<li>'+rb(x)+'</li>').join('')+'</ul>';ul=[]}};for(const x of L){if(x.startsWith('• '))ul.push(x.slice(2));else{fl();h+='<p>'+rb(x)+'</p>'}}fl();return h};
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
@@ -638,7 +647,7 @@ function ldDone(){
  if(ldT.ph==='j1'||ldT.ph==='j2r')q=`<div class="fld"><label for="ldHow">Bis wohin bist du gekommen?</label><select id="ldHow">${CRS[ldT.c2].u.slice(ldT.a,ldT.b).map((x,i)=>`<option value="${ldT.a+i+1}"${ldT.a+i+1===ldT.b?' selected':''}>bis Einheit ${ldT.a+i+1} · ${esc(uLabel(ldT.c2,ldT.a+i))}${ldT.a+i+1===ldT.b?' (alles)':''}</option>`).join('')}</select></div>`;
  else if(ldT.ph==='j2')q=`<div class="fld"><label for="ldHow">${esc(ld2Label(p.j2))}</label><select id="ldHow"><option value="l">Lektion ${p.l+1} von ${ldT.L} fertig</option>${p.l+1<ldT.L?`<option value="c">Ganze Einheit fertig</option>`:''}</select></div>`;
  openSheet(`<h2>Lingodeer erledigt</h2><p class="mute" style="margin:6px 0 0">Kurz eintragen, dann weiß die App morgen, was dran ist.</p>${q}
- <div class="fld"><label for="ldG">Welche Grammatik kam vor? (freiwillig)</label><select id="ldG"><option value="">– keine Angabe –</option>${open.map(g=>`<option value="${esc(g.id)}">N${g.lv} · ${esc(g.t)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="ldG">Welche Grammatik kam vor? (freiwillig)</label><select id="ldG"><option value="">– keine Angabe –</option>${open.map(g=>`<option value="${esc(g.id)}">N${g.lv} · ${esc(plain(g.t))}</option>`).join('')}</select></div>
  <button class="btn" id="ldSave">Speichern</button>`,true);
  $('#ldSave').onclick=()=>{
   const h=$('#ldHow')?$('#ldHow').value:'',np={...p};
@@ -1010,16 +1019,17 @@ const gStat=()=>{const c=[0,0,0,0];for(const g of G)c[S.gram[g.id]??g.s]++;retur
 function renderGram(){
  const c=gStat();
  $('#gStats').innerHTML=[['sitzt',c[3]],['unsicher',c[2]],['noch offen',c[0]+c[1]]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
- for(const lv of [5,4])$('#g'+lv).innerHTML=G.filter(g=>g.lv===lv).map(g=>{const s=S.gram[g.id]??g.s;return `<button class="gitem" data-g="${esc(g.id)}"><span class="t jp">${esc(g.t)}</span><span class="st st${s}">${SL[s]}</span></button>`}).join('');
+ for(const lv of [5,4])$('#g'+lv).innerHTML=G.filter(g=>g.lv===lv).map(g=>{const s=S.gram[g.id]??g.s;return `<button class="gitem" data-g="${esc(g.id)}"><span class="t jp">${rb(g.t)}</span><span class="st st${s}">${SL[s]}</span></button>`}).join('');
 }
 $('#v-grammatik').addEventListener('click',e=>{const b=e.target.closest('.gitem');if(b)openGram(b.dataset.g)});
 function openGram(id,fromLd){
  const g=G.find(x=>x.id===id);if(!g)return;const s=S.gram[id]??g.s;
- openSheet(`${fromLd?'<div class="banner" style="margin:0 0 12px"><b>Schritt 2 erledigt.</b> Festige den Punkt aus der Lektion gleich mit 2 Sätzen.</div>':''}<div class="mute">N${g.lv}</div><h2 class="jp" style="font-size:24px;margin:4px 0 8px">${esc(g.t)}</h2><p style="margin:0">${esc(g.d)}</p>
+ openSheet(`${fromLd?'<div class="banner" style="margin:0 0 12px"><b>Schritt 2 erledigt.</b> Festige den Punkt aus der Lektion gleich mit 2 Sätzen.</div>':''}<div class="mute">N${g.lv}</div><h2 class="jp" style="font-size:24px;margin:4px 0 8px">${rb(g.t)}</h2><div class="gd">${rbBlock(g.d)}</div><label class="ftog"><span>Lesungen in Klammern zeigen</span><input type="checkbox" id="gFuri" ${S.set.furi!==0?'checked':''}></label>
  <h3 style="margin-top:16px">Übung: erst selbst laut sagen, dann aufdecken</h3>
- ${g.ex.map((e,i)=>`<div class="gex"><div class="q">${esc(e[1])}</div><button class="say" data-rev="${i}" style="margin-top:6px">Japanisch zeigen</button><div class="a jp hide" id="gr${i}">${esc(e[0])} <button class="say" data-say="${esc(e[0])}" aria-label="Vorlesen">♪</button></div></div>`).join('')}
+ ${g.ex.map((e,i)=>`<div class="gex"><div class="q">${esc(e[1])}</div><button class="say" data-rev="${i}" style="margin-top:6px">Japanisch zeigen</button><div class="a jp hide" id="gr${i}">${rb(e[0])} <button class="say" data-say="${esc(plain(e[0]))}" aria-label="Vorlesen">♪</button></div></div>`).join('')}
  <h3 style="margin-top:12px">Wie gut sitzt das?</h3>
  <div class="seg">${SL.map((l,i)=>`<button data-gs="${i}" aria-pressed="${i===s}">${l}</button>`).join('')}</div>`);
+ $('#gFuri').onchange=e=>{const open=[...document.querySelectorAll('.gex .a:not(.hide)')].map(x=>x.id);S.set.furi=e.target.checked?1:0;save('meta');renderGram();renderSettings();openGram(id,fromLd);open.forEach(x=>{const el=$('#'+x);if(el){el.classList.remove('hide');const b=el.parentElement.querySelector('[data-rev]');if(b)b.remove()}})};
  $('#sheetHost').onclick=e=>{const r=e.target.closest('[data-rev]');if(r){$('#gr'+r.dataset.rev).classList.remove('hide');r.remove()}
   const q=e.target.closest('[data-gs]');if(q){S.gram[id]=+q.dataset.gs;save('meta');renderGram();renderHeute();document.querySelectorAll('[data-gs]').forEach(x=>x.setAttribute('aria-pressed',String(x===q)))}};
 }
@@ -1169,8 +1179,8 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  if(!ok(f)){toast('Bitte ein Startdatum wählen');return}if(to&&(!ok(to)||to<f)){toast('Das Enddatum liegt vor dem Start');return}
  if(to&&to<today()){pauseDays(Array.from({length:dayNum(to)-dayNum(f)+1},(_,i)=>fromNum(dayNum(f)+i)));toast('Vergangene Tage als Pause eingetragen');return}
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
-function renderSettings(){renderBk();const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
-$('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
+function renderSettings(){renderBk();$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+$('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
 $('#sndTest').onclick=()=>{const o=$('#sndOut');o.textContent=ttsInfo+' · spreche …';say('こんにちは、にほんご',m=>{o.textContent=m})};
 
