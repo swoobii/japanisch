@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Japanisch">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Japanisch</title>
 <meta name="claude:search" content="Persönlicher Japanisch-Lernbegleiter fürs Handy, der durch vier tägliche Schritte führt: Kanji schreiben lernen mit Strichfolge-Animation, Nachzeichnen und Schreiben aus dem Gedächtnis, Wörter mit Kanji im Prüfmodus, Lektionen in einer Sprachlern-App, Vokabelkarten und Hören. Dazu Grammatik-Checkliste N5 und N4, automatisches Lerntagebuch, Wochenplan und Import aus einem Excel-Vokabelexport. Indigo-Kopfband mit Wellenmuster, zinnoberrote Akzente; ähnlich wie RoboKana oder ein SRS-Karteikartentrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,7 +122,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <section class="card">
   <div class="streak"><b id="streakN">0</b><div><h3>Tage in Folge</h3><div class="mute" id="streakTxt">&nbsp;</div></div></div>
   <div class="dots" id="weekDots"></div>
-  <p class="mute" style="margin:8px 0 0">Kräftig = alle 4 Schritte, hell = teilweise.</p>
+  <p class="mute" style="margin:8px 0 0">Kräftig = alle 4 Schritte, hell = teilweise, gestreift = Pause.</p>
  </section>
 
  <section class="card">
@@ -272,6 +272,10 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
 .heat i.h1{background:#f4b9ae}.heat i.h2{background:#e8775f}.heat i.h3{background:var(--shu)}
 .heat i.t{outline:2px solid var(--ink);outline-offset:-1px}
+.dots i.ps,.heat i.ps{background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--card) 3px 6px);color:var(--mute)}
+.ldl{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.ldl li{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}.ldl li.ok{color:var(--mute)}.ldl li.now{font-weight:700;color:var(--shu)}.ldl .tst{font-size:12px;color:var(--mute);border-bottom:none;padding-left:26px}
+.pz{text-align:center;padding:10px 0 4px}.pz .face{font-size:44px;line-height:1.2}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wkbars{display:grid;gap:6px;margin-top:8px}
 .wkbars div{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13px}
 .wkbars .bar{height:12px}
@@ -315,10 +319,10 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <div class="sub" id="pSub"></div>
   <div class="rings" id="pRings"></div>
  </section>
- <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
+ <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.3. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -339,6 +343,13 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <p class="mute" style="margin:6px 0 0">Wird automatisch geführt. Lernzeit außerhalb der Schritte kannst du nachtragen.</p>
   <div class="row" style="margin:10px 0"><input type="date" id="tDate" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:16px"><button class="say" id="tEdit">Tag nachtragen</button></div>
   <ul class="logl" id="logList"></ul>
+ </section>
+ <section class="card" id="p-pause">
+  <h2>Pause und Urlaub</h2>
+  <p class="mute" style="margin:6px 0 0">Während einer Pause bleibt alles stehen: Wiederholungen rücken nach hinten, es kommen keine neuen Kanji, Lingodeer geht da weiter, wo du aufgehört hast, und deine Serie reißt nicht ab. Je 7 Pausentage rückt der Wochenplan eine Woche nach hinten (ab 4 Tagen aufgerundet). Einzelne Tage setzt du auf „Heute“ aus.</p>
+  <div id="vacOut"></div>
+  <div class="two2"><div class="fld"><label for="vacF">Urlaub von</label><input id="vacF" type="date"></div><div class="fld"><label for="vacT">bis (freiwillig)</label><input id="vacT" type="date"></div></div>
+  <button class="btn" id="vacSave">Urlaub eintragen</button>
  </section>
  <section class="card" id="p-set">
   <h2>Einstellungen</h2>
@@ -410,7 +421,7 @@ const MAXQ=60,STEPS=['app','ld','vb','hr'],STEP_MIN={app:0,ld:10,vb:5,hr:5},STEP
 
 /* ---------- state ---------- */
 const KEY='jp-lern-v1',SYNCKEY='jp-lern-synced';
-const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:5,wordsPerDay:10,mig:3},ld:{last:'',pct:33,n:0},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
+const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:5,wordsPerDay:10,mig:3},ld:{last:'',pct:33,n:0},pause:{days:{},applied:{},vac:null},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
 let S=blank();
 function load(o){
  const b=blank();o=o||{};
@@ -418,6 +429,7 @@ function load(o){
  for(const k of ['set','ld','intro','ts'])S[k]=Object.assign(blank()[k],o[k]||{});
  for(const k of ['srs','gram','plan','log','kxd'])if(!S[k]||typeof S[k]!=='object')S[k]={};
  if(!Array.isArray(S.intro.k))S.intro.k=[];
+ const pz=o.pause||{};S.pause={days:pz.days&&typeof pz.days==='object'?pz.days:{},applied:pz.applied&&typeof pz.applied==='object'?pz.applied:{},vac:pz.vac&&pz.vac.from?pz.vac:null};
  if((S.set.mig||0)<3){if(S.set.perDay===4)S.set.perDay=5;if(S.set.wordsPerDay===8)S.set.wordsPerDay=10;S.set.mig=3}
 }
 try{const raw=localStorage.getItem(KEY);if(raw)load(JSON.parse(raw))}catch(e){}
@@ -425,7 +437,7 @@ let K=[],KI={},ST={},G=[],WB=[],KM=null,W=[],WI={},ORDER=[];
 let db=null,uid=null,dirty=new Set(),pushT=0,dbReady=false;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=(...secs)=>{const t=Date.now();for(const s of secs){S.ts[s]=t;dirty.add(s)}persist();clearTimeout(pushT);pushT=setTimeout(push,1200)};
-const secData=s=>s==='srs'?{srs:S.srs}:s==='meta'?{intro:S.intro,gram:S.gram,plan:S.plan,set:S.set,ld:S.ld,onb:S.onb,kxd:S.kxd}:s==='log'?{log:S.log}:{words:S.words};
+const secData=s=>s==='srs'?{srs:S.srs}:s==='meta'?{intro:S.intro,gram:S.gram,plan:S.plan,set:S.set,ld:S.ld,pause:S.pause,onb:S.onb,kxd:S.kxd}:s==='log'?{log:S.log}:{words:S.words};
 let pushing=false;
 async function push(){
  if(!dbReady||pushing)return;pushing=true;
@@ -491,24 +503,40 @@ function grade(id,g){
 }
 const ivText=i=>i<=0?'heute nochmal':i===1?'morgen':i<30?'in '+i+' Tagen':'in '+Math.round(i/30)+' Monaten';
 const dueList=()=>{const t=TD();return Object.entries(S.srs).filter(([id,c])=>c.d<=t&&(id.startsWith('k:')?KI[id.slice(2)]:WI[id])).sort((a,b)=>a[1].d-b[1].d).map(([id])=>id)};
-function newKanjiToday(force){const t=TD(),done=S.intro.d[t]||0,I=introduced();const n=force?S.set.perDay:((wd(t)<5||!S.intro.k.length)?Math.max(0,S.set.perDay-done):0);return ORDER.filter(k=>!I.has(k.k)).slice(0,n)}
-function newWordsToday(force){const t=TD(),done=S.intro.w[t]||0;return unlocked().filter(x=>!S.srs[x.id]).slice(0,force?S.set.wordsPerDay:Math.max(0,S.set.wordsPerDay-done))}
+function newKanjiToday(force){const t=TD();if(!force&&isPaused(fromNum(t)))return[];const done=S.intro.d[t]||0,I=introduced();const n=force?S.set.perDay:((wd(t)<5||!S.intro.k.length)?Math.max(0,S.set.perDay-done):0);return ORDER.filter(k=>!I.has(k.k)).slice(0,n)}
+function newWordsToday(force){const t=TD();if(!force&&isPaused(fromNum(t)))return[];const done=S.intro.w[t]||0;return unlocked().filter(x=>!S.srs[x.id]).slice(0,force?S.set.wordsPerDay:Math.max(0,S.set.wordsPerDay-done))}
 const workToday=()=>{const due=dueList(),nk=newKanjiToday(false),nw=newWordsToday(false);return{due,nk,nw,total:Math.min(MAXQ,due.length)+nk.length+nw.length}};
 
 /* ---------- plan ---------- */
 const PHASES=[{n:'Wiedereinstieg',a:1,b:4},{n:'Aufbau A2',a:5,b:22},{n:'Medien und Sprechen',a:23,b:34}];
-const curWeek=()=>Math.floor((TD()-dayNum(S.set.start))/7)+1;
+const pauseCount=()=>{const st=S.set.start,t=today();return Object.keys(S.pause.applied).filter(d=>d>=st&&d<=t).length};
+const planOff=()=>Math.round(pauseCount()/7);
+const curWeek=()=>Math.floor((TD()-dayNum(S.set.start))/7)+1-planOff();
+const weekStart=w=>dayNum(S.set.start)+(w-1+planOff())*7;
 const planWeek=()=>Math.min(Math.max(curWeek(),1),34);
-const ldKey=(w,dow)=>dow===6?'rev':w<=2?'j1':w<=4?'j2r':'j2';
-const ldLast=key=>(S.ld.by||{})[key]||(key==='j2'?S.ld.last:'');
+/* Lingodeer course map from the user's screenshots: [unit, lessons]; TEST OUT after each block */
+const LD1=[['Nationalität',4],['Beruf',3],['Geschlecht',3],['Entscheidungsfragen',2],['Bücher',4],['Haushalt',2],['Sprache',2],['Alltägliches',3],['Alltägliches II',2],['Schule',4],['Öffentliche Gebiete',2],['Objekte I',2],['Menschen und Tiere I',2],['Lage',2],['Objekte II',2],['Menschen und Tiere II',2],['Negation',2],['Zahlen',2],['Uhrzeit',2],['Woche',2],['Alter',2],['Einkaufen',3],['Familie',3],['Wetter',4],['Jahreszeiten',5],['Tiere',2],['Tiere II',3],['Farben',2],['Kleidung',4],['Adjektive',2],['Adjektive II',2],['Verben I',5],['Verben II',4],['Verben III',2],['Vergangenheit',2],['Alltagsleben',4],['Besteck',2],['Zahlwörter',2],['Reisen',2],['Verkehr',3],['Häufigkeit',3],['Absicht',2],['Wünsche',3],['Adjektive 3',2],['Meinungen',2],['Sport',3],['Eigenschaften',4],['Vergleiche',3],['Vergleiche II',2],['Koordination',4],['Adverbien',3],['て-Form',3],['Richtung',4],['Erlaubnis & Verbot',4],['ています-Form',3],['ています-Form',3],['ています-Form',2],['ない-Form',4],['た-Form',4],['る-Form',2],['る-Form',2],['Kausalität',2],['Logische Relation',3],['Geben und bekommen',3]];
+const LD2=[['Wörterbuchform I',2],['Wörterbuchform II',2],['Mein Zuhause',3],['Alltag',2],['Wetter',2],['Kommunikation',2],['Grußformeln',2],['Objekte',3],['Reise',3],['Absicht',2],['Verben',2],['Treffen 1',2],['Shopping',2],['Gemeinschaftsleben',2],['Die Blüten ansehen',3],['Treffen 2',2],['Umziehen',2],['Besuchen',2],['Fähigkeiten',2],['Hören & Sehen',2],['Veränderungen',2],['Entscheidungen',2],['Gewohnheiten',2],['Eine Wohnung mieten',2],['Reisen',2],['Konditional I',2],['Beziehungen',2],['Umwelt',2],['Imperativ',2],['Informationen',2],['Inhalte',3],['Fragen',2],['Absichten',2],['Ursachen',3],['Annahmen I',3],['Hörensagen',2],['Beurteilung I',2],['Beurteilung II',2],['Annahmen II',2],['Partikel',3],['Nominalisierung I',3],['Nominalisierung II',2],['Die Sinne',2],['Das Passiv I',2],['Das Passiv II',2],['Das Passiv III',3],['Suffix I',2],['Suffix II',3],['Konditional II',2],['Zeit',2],['Kausativ',2],['Passiv-Kausativ',2],['Geben & Bekommen',4],['Forderungen',3],['Höflichkeit',2],['Demütige Sprache',2]];
+const LD1_SEC=[7,17,27,36,45,54,64],LD2_SEC=[8,16,24,32,40,48,56],LD2_N=LD2.length;
+const CRS={j1:{u:LD1,sec:LD1_SEC,n:'Japanese 1'},j2:{u:LD2,sec:LD2_SEC,n:'Japanese 2'}};
+const uLabel=(c,i)=>{const U=CRS[c].u,n=U[i][0],all=U.filter(x=>x[0]===n).length;return all>1?n+' '+U.slice(0,i+1).filter(x=>x[0]===n).length:n};
+const ld1Label=i=>uLabel('j1',i),ld2Label=i=>'Einheit '+(i+1)+' „'+uLabel('j2',i)+'“';
+const ldP=()=>{const p=S.ld.p||{};let j2=p.j2;if(j2==null){const k=LD2.findIndex(x=>x[0]===S.ld.last);j2=k>=0?k+1:Math.min(LD2_N,Math.round((S.ld.pct||0)/100*LD2_N))}return{j1:p.j1??0,j2r:p.j2r??0,j2,l:p.l??0}};
+const ldPct=()=>Math.min(100,Math.round(ldP().j2/LD2_N*100));
+const ldRevT=p=>p.j2;
+const ldPhase=()=>{const p=ldP();return p.j1<LD1.length?'j1':p.j2r<ldRevT(p)?'j2r':p.j2<LD2_N?'j2':'done'};
+function chunk(c,a,lim){const sec=CRS[c].sec,end=Math.min(sec.find(e=>e>a)||lim,lim),rem=end-a,n=rem<=7?rem:Math.ceil(rem/2);return[a,a+n]}
+function revTask(c,a,b,ph){const U=CRS[c].u,test=CRS[c].sec.includes(b)&&!(c==='j2'&&b>=ldP().j2&&!CRS[c].sec.includes(ldP().j2));
+ return{ph,a,b,c2:c,t:CRS[c].n+' wiederholen: Einheit '+(a+1)+(b-a>1?' bis '+b:''),p:'Mach in jeder Einheit nur die letzte Lektion. Sitzt etwas nicht, mach die ganze Einheit.'+(test?' Zum Schluss den „TEST OUT“ unter „'+U[b-1][0]+'“.':''),c:U.slice(a,b).map((x,i)=>uLabel(c,a+i)).join(' · ')}}
 function ldTask(w,dow){
- const key=ldKey(w,dow),lv=ldLast(key),cont=lv?'Weiter bei: '+lv:'';
- if(dow===6)return{t:'Lingodeer: Wiederholung',p:'Öffne in Lingodeer die Wiederholung (Review) und mach die Karten der Woche. Keine neue Lektion.',c:cont};
- if(w<=2)return{t:'Lingodeer: Japanese 1 wiederholen',p:'Mach die nächsten 2 Lektionen von Japanese 1 im Test- oder Wiederholungsmodus. Fehler sind nicht schlimm.',c:cont||'Beginne bei Lektion 1.'};
- if(w<=4)return{t:'Lingodeer: Japanese 2 wiederholen',p:'Wiederhole die nächsten 2 Lektionen von Japanese 2, bis du wieder bei „Fähigkeiten“ bist.',c:cont||'Beginne am Anfang von Japanese 2.'};
- if(dow===5&&w<=22)return{t:'Marugoto statt Lingodeer',p:'Heute zur Abwechslung: Marugoto A2, Lektion '+(w-4)+' lesen und das Audio dazu anhören. Lingodeer hat heute Pause.',c:'',mg:1};
- if(S.ld.pct>=100)return{t:'Lingodeer: schwache Lektionen',p:'Japanese 2 ist durch. Wiederhole die Lektionen, in denen du am meisten Fehler hattest.',c:cont};
- return{t:'Lingodeer: 1 neue Lektion',p:'Mach in Japanese 2 die nächste neue Lektion komplett: Lernen, dann alle Übungen bis zum Ende.',c:cont||'Weiter nach „Fähigkeiten“.'};
+ const p=ldP(),ph=ldPhase();
+ if(dow===6)return{t:'Lingodeer: Wiederholung',p:'Tippe in Lingodeer unten auf „Wiederholen“ und mach die fälligen Karten. Heute keine neue Lektion.',c:'',rev:1};
+ if(dow===5&&w>=5&&w<=22)return{t:'Marugoto statt Lingodeer',p:'Heute zur Abwechslung: Marugoto A2, Lektion '+(w-4)+' lesen und das Audio dazu anhören. Lingodeer hat heute Pause.',c:'',mg:1};
+ if(ph==='j1'){const [a,b]=chunk('j1',p.j1,LD1.length);return revTask('j1',a,b,ph)}
+ if(ph==='j2r'){const [a,b]=chunk('j2',p.j2r,p.j2);return revTask('j2',a,b,ph)}
+ if(ph==='j2'){const L=LD2[p.j2][1],last=p.l+1>=L,test=last&&LD2_SEC.includes(p.j2+1);
+  return{ph,L,t:'Japanese 2: '+ld2Label(p.j2),p:'Mach die nächste Lektion komplett: Lernen, dann alle Übungen bis zum Ende.'+(test?' Danach kommt der „TEST OUT“, den kannst du freiwillig machen.':''),c:'Lektion '+(p.l+1)+' von '+L+' · Japanese 2 zu '+ldPct()+' %'}}
+ return{ph,t:'Lingodeer: schwache Einheiten',p:'Japanese 2 ist durch. Wiederhole die Einheiten, in denen du am meisten Fehler hattest.',c:''};
 }
 const vbTask=()=>({t:'Vokabelbox',p:'Arbeite in der Vokabelbox alle heute fälligen Karten ab. Neue Wörter aus Lingodeer trägst du dort mit Kanji ein.'});
 const hearTask=w=>w>=23?{t:'Hören oder Lesen',p:'5 Minuten: eine Folge Teppei-Podcast oder 5 Seiten Yotsuba&!.'}:{t:'Hören',p:'Eine Folge „Nihongo con Teppei“ (Anfänger). Nicht alles verstehen müssen, einfach zuhören.'};
@@ -534,26 +562,28 @@ function setStep(k,on){
  const min=STEP_MIN[k];if(min)l.m=Math.max(0,(l.m||0)+(on?min:-min));
  const act=k==='ld'&&ldTask(planWeek(),wd(TD())).mg?'Marugoto':STEP_ACT[k],a=l.a||[];
  if(on)l.a=a.includes(act)?a:[...a,act];else if(k!=='app')l.a=a.filter(x=>x!==act);
+ if(k==='vb'&&!on)delete l.vbn;
  S.log[t]=l;save('log');
 }
 const dayScore=t=>{const st=stepsOf(t);return STEPS.filter(k=>st[k]).length};
 const active=t=>{const l=S.log[t];return !!l&&(dayScore(t)>0||(l.m||0)>0||(l.rv||0)>0)};
 
 /* ---------- render ---------- */
-function render(){renderHeute();renderKanji();renderGram();renderPlan();renderLog();renderSettings()}
+function render(){renderHeute();renderKanji();renderGram();renderPlan();renderLog();renderSettings();renderPause()}
 function ring(n){
  const r=50,c=2*Math.PI*r,seg=c/4,len=seg-8;
  $('#ringSvg').innerHTML=[0,1,2,3].map(i=>`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${i<n?'var(--shu)':'var(--line)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-(i*seg)-4}"/>`).join('');
  $('#ringN').textContent=n+'/4';
 }
 function renderHeute(){
+ applyPauses();
  const t=today(),T=TD(),wk=curWeek(),w=planWeek(),dow=wd(T);
  $('#hDate').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
  const ph=PHASES.find(p=>w>=p.a&&w<=p.b);
  $('#hTitle').textContent=wk<1?'Vorstart · Woche 1 ab '+fmt(S.set.start):wk>34?'Plan geschafft':'Woche '+wk+' · '+ph.n;
- const days=Object.keys(S.log).filter(active).sort(),last=days.filter(k=>k<t).pop(),gap=last?T-dayNum(last):0;
+ const days=Object.keys(S.log).filter(active).sort(),miss=missedDays(),paused=isPaused(t)&&!active(t),vac=S.pause.vac;
  const bkDue=Object.keys(S.srs).length>0&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5);
- $('#welcome').innerHTML=(bkDue?`<div class="banner"><b>Zeit für eine Sicherung.</b> Dein Fortschritt liegt nur auf diesem iPhone. <a href="#p-bk" data-jump-prof style="font-weight:700">Jetzt sichern</a></div>`:'')+(gap>=3?`<div class="banner warm"><b>Willkommen zurück!</b> Du warst ${gap-1} Tage weg. Nichts nachholen: Mach einfach die Schritte von heute. Die App hat die Wiederholungen schon sortiert.</div>`:(!days.length?`<div class="banner"><b>Los geht's.</b> Drück einfach immer auf den roten Knopf. Die App sagt dir, was als Nächstes dran ist.</div>`:''));
+ $('#welcome').innerHTML=(bkDue?`<div class="banner"><b>Zeit für eine Sicherung.</b> Dein Fortschritt liegt nur auf diesem iPhone. <a href="#p-bk" data-jump-prof style="font-weight:700">Jetzt sichern</a></div>`:'')+(paused?'':miss.length>=2?`<div class="banner warm"><b>Willkommen zurück!</b> Du warst ${miss.length} Tage weg. Nichts nachholen: Mach einfach die Schritte von heute.<div style="margin-top:10px"><button class="btn ghost" data-pz="miss">Die ${miss.length} Tage als Pause werten</button></div><div class="mute" style="margin-top:6px;font-size:14px">Dann bleibt deine Serie erhalten und die Wiederholungen rücken nach hinten, als hättest du nur pausiert.</div></div>`:(vac&&vac.from>t&&TD()>=dayNum(vac.from)-3)?`<div class="banner"><b>Urlaub ab ${fmt(vac.from)}</b> ist eingetragen. Ab dann pausiert die App automatisch.</div>`:(!days.length?`<div class="banner"><b>Los geht's.</b> Drück einfach immer auf den roten Knopf. Die App sagt dir, was als Nächstes dran ist.</div>`:''));
  const st=stepsOf(t),wk2=workToday(),ldT=ldTask(w,dow),vb=vbTask(),hr=hearTask(w);
  const appDone=!!st.app||wk2.total===0;
  const done=[appDone,!!st.ld,!!st.vb,!!st.hr],n=done.filter(Boolean).length,cur=done.indexOf(false);
@@ -573,44 +603,111 @@ function renderHeute(){
  <li class="stepc ${cls(2)}"><div class="no">${done[2]?'✓':'3'}</div><div><h3>${esc(vb.t)}</h3><p>${esc(vb.p)}</p><div class="acts2">${appBtn('vb','Vokabelbox öffnen',cur===2)}<button class="btn ghost" data-done="vb">Erledigt</button></div>${undo('vb')}</div></li>
  <li class="stepc ${cls(3)}"><div class="no">${done[3]?'✓':'4'}</div><div><h3>${esc(hr.t)}</h3><p>${esc(hr.p)}</p><div class="acts2">${ext(3,'Podcast öffnen',POD_URL)}<button class="btn ghost" data-done="hr">Erledigt</button></div>${undo('hr')}</div></li>`;
  $('#bonus').innerHTML=cur<0?`<div class="banner"><b>Noch Lust?</b> Eine Bonusrunde mit ${S.set.perDay} weiteren Kanji oder eine zweite Lingodeer-Lektion.<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" data-go="bonus">Bonus-Kanji</button>${appBtn('ld','Lingodeer',false)}</div></div>`:'';
+ if(paused){
+  const v=inVac(t)?S.pause.vac:null;ring(0);
+  $('#nextLbl').textContent=v?'Urlaubsmodus':'Pausentag';$('#nextTitle').textContent=v?'Schönen Urlaub!':'Heute ist Pause';$('#nextSub').textContent=v?(v.to?'Bis '+fmt(v.to)+'. ':'')+'Dein Fortschritt ist eingefroren.':'Dein Fortschritt ist eingefroren.';
+  $('#steps').innerHTML=`<li class="pz"><div class="face jp">休</div><p>Nichts verfällt: Wiederholungen warten, Lingodeer geht beim nächsten Mal mit <b>${esc(ldTask(w,dow).t)}</b> weiter, deine Serie bleibt.</p><button class="btn ghost" data-pz="resume">${v?'Urlaub beenden und lernen':'Doch lernen'}</button></li>`;
+  $('#bonus').innerHTML='';
+ }else if(cur>=0&&!active(t))$('#bonus').innerHTML=`<div style="text-align:center;margin-top:10px"><button class="undo" data-pz="skip">Heute aussetzen</button></div>`;
  const sk=streak();$('#streakN').textContent=sk.n;
- $('#streakTxt').textContent=sk.today?'Heute geschafft. Die Serie läuft.':sk.n?'Mach heute einen Schritt, dann hält die Serie.':'Ein Schritt heute startet deine Serie.';
+ $('#streakTxt').textContent=sk.today?'Heute geschafft. Die Serie läuft.':paused?'Pausentag. Die Serie bleibt stehen.':sk.n?'Mach heute einen Schritt, dann hält die Serie.':'Ein Schritt heute startet deine Serie.';
  const mon=T-dow;
- $('#weekDots').innerHTML=WD.map((d,i)=>{const sc=dayScore(fromNum(mon+i));return `<i class="${sc===4?'on':sc?'p':''}${i===dow?' t':''}" title="${d}: ${sc}/4">${d}</i>`}).join('');
+ $('#weekDots').innerHTML=WD.map((d,i)=>{const dt=fromNum(mon+i),sc=dayScore(dt),ps=!sc&&isPaused(dt);return `<i class="${sc===4?'on':sc?'p':ps?'ps':''}${i===dow?' t':''}" title="${d}: ${ps?'Pause':sc+'/4'}">${d}</i>`}).join('');
  $('#wkTitle').textContent=wk<1?'Woche 1 (Vorschau): zusätzlich':'Woche '+w+': zusätzlich';
  const ex=weekExtras(w);$('#wkTasks').innerHTML=ex.length?ex.map((x,i)=>taskRow(w,i,x)).join(''):'<p class="mute">Diese Woche nur die Tagesschritte.</p>';
  const I=introduced(),solid=Object.entries(S.srs).filter(([id,c])=>id.startsWith('k:')&&c.i>=21).length,wl=Object.keys(S.srs).filter(id=>id.startsWith('w:')&&WI[id]).length;
- const rows=[['Lingodeer Japanese 2',S.ld.pct,100,'%'],['Kanji gelernt',I.size,K.length],['Kanji gefestigt',solid,K.length],['Wörter im Training',wl,W.length],['Grammatik sitzt',gStat()[3],G.length]];
+ const rows=[ldPhase()==='j1'?['Lingodeer Japanese 1 aufgefrischt',ldP().j1,LD1.length]:['Lingodeer Japanese 2',ldPct(),100,'%'],['Kanji gelernt',I.size,K.length],['Kanji gefestigt',solid,K.length],['Wörter im Training',wl,W.length],['Grammatik sitzt',gStat()[3],G.length]];
  $('#progRows').innerHTML=rows.map(([l,a,b,u])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><span class="mute">${u?a+' %':a+' / '+b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`).join('');
 }
 $('#v-heute').addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){startSession(g.dataset.go==='bonus');return}
- const d=e.target.closest('[data-done]');if(d){const k=d.dataset.done;if(k==='ld')ldDone();else{setStep(k,true);renderHeute();renderLog();toast('Schritt erledigt')}return}
+ const d=e.target.closest('[data-done]');if(d){const k=d.dataset.done;if(k==='ld')ldDone();else if(k==='vb')vbDone();else{setStep(k,true);renderHeute();renderLog();toast('Schritt erledigt')}return}
  const u=e.target.closest('[data-undo]');if(u){setStep(u.dataset.undo,false);renderHeute();renderLog()}
 });
 const taskRow=(w,i,x)=>{const id='x'+w+'-'+i,on=!!S.plan[id];return `<div class="task ${on?'done':''}"><input type="checkbox" id="${id}" data-t="${id}" ${on?'checked':''}><label for="${id}">${esc(x)}</label></div>`};
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.t;if(!id)return;if(e.target.checked)S.plan[id]=1;else delete S.plan[id];save('meta');renderHeute();renderPlan()});
-function streak(){let n=0,d=TD();const td=active(fromNum(d));if(!td)d--;while(active(fromNum(d))){n++;d--}return{n,today:td}}
+function streak(){let n=0,d=TD();const td=active(fromNum(d));if(!td)d--;for(let g=0;g<5000;g++,d--){const t=fromNum(d);if(active(t))n++;else if(!isPaused(t))break}return{n,today:td}}
 function toast(t){const el=document.createElement('div');el.textContent=t;el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:50;font-size:15px;max-width:90vw;text-align:center';document.body.append(el);setTimeout(()=>el.remove(),2000)}
 
 /* ---------- Lingodeer done flow ---------- */
 function ldDone(){
  const ldT=ldTask(planWeek(),wd(TD()));
- if(ldT.mg){setStep('ld',true);renderHeute();renderLog();toast('Schritt 2 erledigt');return}
- const open=G.filter(g=>(S.gram[g.id]??g.s)<3).sort((a,b)=>(S.gram[a.id]??a.s)-(S.gram[b.id]??b.s));
- openSheet(`<h2>Lingodeer erledigt</h2><p class="mute" style="margin:6px 0 0">Kurz eintragen, damit die App morgen weiß, wo du stehst.</p>
- <div class="fld"><label for="ldLast">Wo hast du aufgehört? (Name der Lektion)</label><input id="ldLast" value="${esc(ldLast(ldKey(planWeek(),wd(TD()))))}" placeholder="z. B. Fähigkeiten" autocomplete="off"></div>
- <div class="fld"><label for="ldPct">Fortschritt von Japanese 2 in Lingodeer (%)</label><input id="ldPct" type="number" min="0" max="100" inputmode="numeric" value="${S.ld.pct}"></div>
- <div class="fld"><label for="ldG">Welche Grammatik kam vor? (optional)</label><select id="ldG"><option value="">– keine Angabe –</option>${open.map(g=>`<option value="${esc(g.id)}">N${g.lv} · ${esc(g.t)}</option>`).join('')}</select></div>
+ if(ldT.mg||ldT.rev){setStep('ld',true);renderHeute();renderLog();toast('Schritt 2 erledigt');return}
+ const p=ldP(),open=G.filter(g=>(S.gram[g.id]??g.s)<3).sort((a,b)=>(S.gram[a.id]??a.s)-(S.gram[b.id]??b.s));
+ let q='';
+ if(ldT.ph==='j1'||ldT.ph==='j2r')q=`<div class="fld"><label for="ldHow">Bis wohin bist du gekommen?</label><select id="ldHow">${CRS[ldT.c2].u.slice(ldT.a,ldT.b).map((x,i)=>`<option value="${ldT.a+i+1}"${ldT.a+i+1===ldT.b?' selected':''}>bis Einheit ${ldT.a+i+1} · ${esc(uLabel(ldT.c2,ldT.a+i))}${ldT.a+i+1===ldT.b?' (alles)':''}</option>`).join('')}</select></div>`;
+ else if(ldT.ph==='j2')q=`<div class="fld"><label for="ldHow">${esc(ld2Label(p.j2))}</label><select id="ldHow"><option value="l">Lektion ${p.l+1} von ${ldT.L} fertig</option>${p.l+1<ldT.L?`<option value="c">Ganze Einheit fertig</option>`:''}</select></div>`;
+ openSheet(`<h2>Lingodeer erledigt</h2><p class="mute" style="margin:6px 0 0">Kurz eintragen, dann weiß die App morgen, was dran ist.</p>${q}
+ <div class="fld"><label for="ldG">Welche Grammatik kam vor? (freiwillig)</label><select id="ldG"><option value="">– keine Angabe –</option>${open.map(g=>`<option value="${esc(g.id)}">N${g.lv} · ${esc(g.t)}</option>`).join('')}</select></div>
  <button class="btn" id="ldSave">Speichern</button>`,true);
  $('#ldSave').onclick=()=>{
-  const key=ldKey(planWeek(),wd(TD())),lv=$('#ldLast').value.trim().slice(0,80);S.ld.by={...(S.ld.by||{}),[key]:lv};if(key==='j2')S.ld.last=lv;const raw=$('#ldPct').value,p=Math.round(+raw);if(raw!==''&&isFinite(p))S.ld.pct=Math.min(100,Math.max(0,p));S.ld.n=(S.ld.n||0)+1;
+  const h=$('#ldHow')?$('#ldHow').value:'',np={...p};
+  if(ldT.ph==='j1')np.j1=Math.min(LD1.length,Math.max(p.j1,+h||ldT.b));
+  else if(ldT.ph==='j2r')np.j2r=Math.min(p.j2,Math.max(p.j2r,+h||ldT.b));
+  else if(ldT.ph==='j2'){np.l=p.l+1;if(h==='c'||np.l>=ldT.L){np.j2=Math.min(LD2_N,p.j2+1);np.l=0}}
+  setLd(np);S.ld.n=(S.ld.n||0)+1;
   const g=$('#ldG').value;if(g){const gg=G.find(x=>x.id===g);if(gg&&(S.gram[g]??gg.s)<1)S.gram[g]=1}
   save('meta');setStep('ld',true);closeSheet();renderHeute();renderGram();renderPlan();renderLog();
-  if(g)openGram(g,true);else toast('Schritt 2 erledigt');
+  if(g)openGram(g,true);else toast(ldT.ph==='j2'&&np.j2>p.j2?'Einheit geschafft!':'Schritt 2 erledigt');
  };
 }
+function setLd(np){S.ld.p={j1:np.j1,j2r:np.j2r,j2:np.j2,l:np.l};S.ld.pct=ldPct();const ph=ldPhase();S.ld.last=np.j2>0?LD2[np.j2-1][0]:''}
+function ldEdit(){
+ const p=ldP(),opt=(n,v,f)=>Array.from({length:n+1},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${f(i)}</option>`).join('');
+ openSheet(`<h2>Lingodeer-Stand korrigieren</h2><p class="mute" style="margin:6px 0 0">Nur nötig, wenn du in Lingodeer mehr oder weniger gemacht hast als eingetragen.</p>
+ <div class="fld"><label for="e1">Japanese 1 wiederholt bis</label><select id="e1">${opt(LD1.length,p.j1,i=>i?'Einheit '+i+' · '+esc(ld1Label(i-1)):'noch nichts')}</select></div>
+ <div class="fld"><label for="e3">Japanese 2: fertig bis</label><select id="e3">${opt(LD2_N,p.j2,i=>i?'Einheit '+i+' · '+esc(uLabel('j2',i-1))+' ('+Math.round(i/LD2_N*100)+' %)':'noch nichts')}</select></div>
+ <div class="fld"><label for="e2">Japanese 2 wiederholt bis</label><select id="e2">${opt(LD2_N,Math.min(p.j2r,LD2_N),i=>i?'Einheit '+i+' · '+esc(uLabel('j2',i-1)):'noch nichts')}</select></div>
+ <div class="fld"><label for="e4">Lektionen in der nächsten Einheit schon gemacht</label><select id="e4">${opt(3,Math.min(p.l,3),String)}</select></div>
+ <button class="btn" id="eSave">Speichern</button>`,true);
+ $('#eSave').onclick=()=>{const j2=+$('#e3').value;setLd({j1:+$('#e1').value,j2r:Math.min(j2,+$('#e2').value),j2,l:j2<LD2_N?Math.min(+$('#e4').value,LD2[j2][1]-1):0});save('meta');closeSheet();render();toast('Lingodeer-Stand gespeichert')};
+}
+function vbDone(){
+ openSheet(`<h2>Vokabelbox erledigt</h2><div class="fld"><label for="vbN">Wie viele Karten hast du geschafft? (freiwillig)</label><input id="vbN" type="number" min="1" max="3000" inputmode="numeric" placeholder="z. B. 40"></div><button class="btn" id="vbSave">Speichern</button><button class="btn ghost" id="vbSkip" style="margin-top:10px">Ohne Zahl abhaken</button>`,true);
+ const fin=n=>{setStep('vb',true);if(n){const t=today();S.log[t]={...dayLog(t),vbn:n};save('log')}closeSheet();renderHeute();renderLog();toast('Schritt 3 erledigt')};
+ $('#vbSave').onclick=()=>{const n=Math.round(+$('#vbN').value);fin(isFinite(n)&&n>0?Math.min(3000,n):0)};
+ $('#vbSkip').onclick=()=>fin(0);
+}
 
+/* ---------- pause & vacation ---------- */
+const inVac=t=>{const v=S.pause.vac;return !!v&&t>=v.from&&(!v.to||t<=v.to)};
+const isPaused=t=>!!(S.pause.days[t]||S.pause.applied[t]||inVac(t));
+const shiftSrs=n=>{for(const c of Object.values(S.srs))if(typeof c.d==='number')c.d+=n};
+function applyPauses(){
+ const p=S.pause,T=TD(),cand=new Set(Object.keys(p.days));let n=0;
+ if(p.vac){const b=Math.min(T,p.vac.to?dayNum(p.vac.to):T);for(let d=dayNum(p.vac.from);d<=b;d++)cand.add(fromNum(d))}
+ for(const t of cand)if(dayNum(t)<=T&&!p.applied[t]){p.applied[t]=1;n++}
+ if(n){shiftSrs(n);save('srs','meta')}
+ return n;
+}
+function unpause(t){const p=S.pause;delete p.days[t];if(p.applied[t]){delete p.applied[t];shiftSrs(-1)}save('srs','meta')}
+function pauseDays(list){for(const t of list)if(!active(t)||t===today())S.pause.days[t]=1;applyPauses();save('meta');render()}
+function missedDays(){
+ const T=TD(),days=Object.keys(S.log).filter(active).sort(),last=days.filter(k=>k<today()).pop();if(!last)return[];
+ const out=[];for(let d=dayNum(last)+1;d<T;d++){const t=fromNum(d);if(!isPaused(t))out.push(t)}return out;
+}
+function endVac(){
+ const v=S.pause.vac,t=today(),y=fromNum(TD()-1);if(!v)return;
+ if(v.from>=t)S.pause.vac=null;else S.pause.vac={from:v.from,to:v.to&&v.to<y?v.to:y};
+ if(S.pause.applied[t]||S.pause.days[t])unpause(t);
+ save('meta');render();toast('Urlaub beendet. Willkommen zurück!');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pz]');if(!b)return;const k=b.dataset.pz;
+ if(k==='skip')openSheet(`<h2>Heute aussetzen?</h2><p>Kein Problem. Für heute bleibt alles stehen:</p><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6"><li>Fällige Wiederholungen rücken einen Tag nach hinten.</li><li>Heute kommen keine neuen Kanji und Wörter.</li><li>Lingodeer geht morgen da weiter, wo du aufgehört hast.</li><li>Deine Serie bleibt erhalten.</li></ul><p class="mute">Für mehrere Tage am Stück gibt es im Profil den Urlaubsmodus.</p><button class="btn" id="pzOk">Ja, heute aussetzen</button>`,true),$('#pzOk').onclick=()=>{closeSheet();pauseDays([today()]);toast('Heute ist Pause')};
+ else if(k==='resume'){if(inVac(today()))endVac();else{unpause(today());render();toast('Schön, dann los!')}}
+ else if(k==='miss'){const m=missedDays();pauseDays(m);toast(m.length+(m.length===1?' Tag':' Tage')+' als Pause gewertet')}
+ else if(k==='vend')endVac();
+ else if(k==='ldedit')ldEdit();
+});
+function renderPause(){
+ const v=S.pause.vac,t=today(),n=pauseCount();
+ let h='';
+ if(v&&(!v.to||v.to>=t))h=`<div class="banner warm" style="margin-top:12px"><b>${v.from<=t?'Urlaub läuft':'Urlaub geplant'}:</b> ${fmt(v.from)}${v.to?' bis '+fmt(v.to):' bis du ihn beendest'}<div style="margin-top:10px"><button class="btn ghost" data-pz="vend">${v.from<=t?'Urlaub jetzt beenden':'Urlaub löschen'}</button></div></div>`;
+ h+=`<p class="mute" style="margin:10px 0 0">Pausentage seit Planstart: ${n}${planOff()?' · Wochenplan um '+planOff()+(planOff()===1?' Woche':' Wochen')+' verschoben':''}</p>`;
+ $('#vacOut').innerHTML=h;
+ if(!$('#vacF').value)$('#vacF').value=t;
+}
 /* ---------- writing pad (stroke order) ---------- */
 const NS='http://www.w3.org/2000/svg';
 function samplePath(el,n){const L=el.getTotalLength(),pts=[];for(let j=0;j<n;j++){const p=el.getPointAtLength(L*j/(n-1));pts.push([p.x,p.y])}return{L,pts}}
@@ -643,6 +740,7 @@ function matchStroke(user,exps,i,off,loose){
  return 'no';
 }
 window.__m={matchStroke,samplePath,resample,cen};
+window.__t=()=>({ldP,ldTask,ldPct,streak,curWeek,pauseCount,newKanjiToday,today,dayNum});
 /* mode: 'watch' | 'trace' | 'recall'; returns controller */
 function makePad(host,ch,mode,onDone){
  const strokes=ST[ch]||[],N=strokes.length;
@@ -931,13 +1029,18 @@ let viewWeek=null;
 function renderPlan(){
  const cw=curWeek();if(viewWeek===null)viewWeek=planWeek();
  $('#phases').innerHTML=PHASES.map((p,i)=>`<div class="${cw>=p.a&&cw<=p.b?'on':''}"><b>${i+1} · ${p.n}</b><span>Woche ${p.a}–${p.b}</span></div>`).join('');
- const w=viewWeek,st=dayNum(S.set.start)+(w-1)*7,ex=weekExtras(w);
+ const w=viewWeek,st=weekStart(w),ex=weekExtras(w);
  $('#pTitle').textContent='Woche '+w+(w===cw?' (jetzt)':'');
  $('#pDates').textContent=fmt(fromNum(st))+' – '+fmt(fromNum(st+6))+' · '+PHASES.find(p=>w>=p.a&&w<=p.b).n;
- $('#pDots').innerHTML=WD.map((d,i)=>{const sc=dayScore(fromNum(st+i));return `<i class="${sc===4?'on':sc?'p':''}" title="${d}: ${sc}/4">${d}</i>`}).join('');
+ $('#pDots').innerHTML=WD.map((d,i)=>{const dt=fromNum(st+i),sc=dayScore(dt),ps=!sc&&isPaused(dt);return `<i class="${sc===4?'on':sc?'p':ps?'ps':''}" title="${d}: ${ps?'Pause':sc+'/4'}">${d}</i>`}).join('');
  $('#pTasks').innerHTML=ex.length?ex.map((x,i)=>taskRow(w,i,x)).join(''):'<p class="mute">Nur die Tagesschritte.</p>';
- const lt=ldTask(w,0);
- $('#ldBox').innerHTML=`<p style="margin:6px 0">In dieser Woche (Mo–Fr): <b>${esc(lt.t)}</b>. ${esc(lt.p)}</p><div class="row" style="justify-content:space-between"><span>Japanese 2</span><span class="mute">${S.ld.pct} %</span></div><div class="bar"><i style="width:${S.ld.pct}%"></i></div><p class="mute" style="margin:8px 0 0">Zuletzt in Japanese 2: ${esc(ldLast('j2')||'noch nichts eingetragen')} · ${S.ld.n||0} Lingodeer-Einheiten erledigt</p><div style="margin-top:12px">${appBtn('ld','Lingodeer öffnen',false)}</div>`;
+ const p=ldP(),nx=ldTask(planWeek(),0),ph=ldPhase(),bar=(l,a,b)=>`<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${l}</span><span class="mute">${a} / ${b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`;
+ const lst=(c,ptr)=>{let h='';CRS[c].u.forEach((x,i)=>{h+=`<li class="${i<ptr?'ok':i===ptr?'now':''}"><span>${i<ptr?'✓':i+1+'.'}</span><span>${esc(uLabel(c,i))} <span class="mute">· ${x[1]} Lektionen</span></span></li>`;if(CRS[c].sec.includes(i+1)&&i+1<CRS[c].u.length)h+=`<li class="tst">TEST OUT</li>`});return h};
+ $('#ldBox').innerHTML=`<p style="margin:6px 0">Als Nächstes: <b>${esc(nx.t)}</b></p>${nx.c?`<div class="where">${esc(nx.c)}</div>`:''}
+ <p class="mute" style="margin:8px 0 0">Die App führt dich der Reihe nach: erst Japanese 1 auffrischen (ca. 2 Wochen), dann Japanese 2 bis zu deinem Stand wiederholen (ca. 1 Woche), dann neue Einheiten, eine Lektion pro Tag. Ausgesetzte Tage verschieben nichts.</p>
+ ${bar('Japanese 1 wiederholt',p.j1,LD1.length)}${bar('Japanese 2 wiederholt',Math.min(p.j2r,ldRevT(p)),ldRevT(p))}${bar('Japanese 2 geschafft',p.j2,LD2_N)}
+ <details style="margin-top:12px"><summary>Alle ${LD1.length} Einheiten von Japanese 1</summary><ul class="ldl">${lst('j1',p.j1)}</ul></details><details style="margin-top:8px"><summary>Alle ${LD2_N} Einheiten von Japanese 2</summary><ul class="ldl">${lst('j2',p.j2)}</ul></details>
+ <p class="mute" style="margin:8px 0 0">${S.ld.n||0} Lingodeer-Einheiten erledigt</p><div style="margin-top:12px;display:grid;gap:8px">${appBtn('ld','Lingodeer öffnen',false)}<button class="btn ghost" data-pz="ldedit">Stand korrigieren</button></div>`;
 }
 $('#wPrev').onclick=()=>{viewWeek=Math.max(1,viewWeek-1);renderPlan()};
 $('#wNext').onclick=()=>{viewWeek=Math.min(34,viewWeek+1);renderPlan()};
@@ -957,30 +1060,31 @@ function levelInfo(){
 }
 function renderLog(){
  const t=TD(),sk=streak(),keys=Object.keys(S.log).sort(),all=keys.map(k=>S.log[k]),tot=all.reduce((a,l)=>a+(l.m||0),0),days=keys.filter(active).length;
- let best=0,run=0,prev=null;for(const k of keys){if(!active(k))continue;const n=dayNum(k);run=prev!==null&&n===prev+1?run+1:1;prev=n;best=Math.max(best,run)}
+ let best=0,run=0,prev=null;const bridged=(a,b)=>{for(let d=a+1;d<b;d++)if(!isPaused(fromNum(d)))return false;return true};
+ for(const k of keys){if(!active(k))continue;const n=dayNum(k);run=prev!==null&&bridged(prev,n)?run+1:1;prev=n;best=Math.max(best,run)}
  const full=keys.filter(k=>dayScore(k)===4).length,L=levelInfo(),P=L.P;
  $('#menuLvl').textContent=L.n5<.9?'N5 · '+P(L.n5)+' %':'N4 · '+P(L.n4)+' %';
  $('#pLevel').textContent=L.label;$('#pSub').textContent=L.sub+'. Ziel des Plans: A2+.';
  const ringSvg=v=>{const r=30,c=2*Math.PI*r;return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${r}" fill="none" stroke="#ffffff2e" stroke-width="9"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,v)).toFixed(1)} ${c.toFixed(1)}"/></svg>`};
  $('#pRings').innerHTML=[['JLPT N5',L.n5,'≈ A1'],['JLPT N4',L.n4,'≈ A2+, Planziel']].map(([n,v,d])=>`<div class="rg">${ringSvg(v)}<div><span>${n}</span><b>${P(v)} %</b><span>${d}</span></div></div>`).join('');
- const parts=[['Kanji N5 sicher',L.k5.a,L.k5.b],['Kanji N4 sicher',L.k4.a,L.k4.b],['Alle deine Kanji sicher',L.allK,K.length],['Wörter sicher',L.wk,W.length],['Grammatik N5',Math.round(L.g5.a),L.g5.b],['Grammatik N4',Math.round(L.g4.a),L.g4.b],['Lingodeer Japanese 2',S.ld.pct,100,1]];
+ const parts=[['Kanji N5 sicher',L.k5.a,L.k5.b],['Kanji N4 sicher',L.k4.a,L.k4.b],['Alle deine Kanji sicher',L.allK,K.length],['Wörter sicher',L.wk,W.length],['Grammatik N5',Math.round(L.g5.a),L.g5.b],['Grammatik N4',Math.round(L.g4.a),L.g4.b],['Lingodeer Japanese 1 wiederholt',ldP().j1,LD1.length],['Lingodeer Japanese 2',ldPct(),100,1]];
  $('#pParts').innerHTML=parts.map(([l,a,b,pc])=>`<div><div class="row"><span>${l}</span><span class="mute">${pc?a+' %':a+' / '+b}</span></div><div class="bar"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`).join('');
  const qa=all.reduce((a,l)=>a+(l.qa||0),0);
  let q14a=0,q14o=0;for(let n=t-13;n<=t;n++){const l=S.log[fromNum(n)];if(l){q14a+=l.qa||0;q14o+=l.qo||0}}
- $('#tStats').innerHTML=[[sk.n,'Tage in Folge',1],[best,'beste Serie'],[(Math.round(tot/6)/10).toLocaleString('de-DE')+' h','Lernzeit gesamt'],[q14a?Math.round(q14o/q14a*100)+' %':'–','auf Anhieb richtig (14 Tage)'],[S.intro.k.length,'Kanji geschrieben'],[full,'Tage mit 4/4'],[days,'Lerntage'],[qa,'Abfragen gesamt']].map(([b,s,h])=>`<div class="tile${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#tStats').innerHTML=[[sk.n,'Tage in Folge',1],[best,'beste Serie'],[(Math.round(tot/6)/10).toLocaleString('de-DE')+' h','Lernzeit gesamt'],[q14a?Math.round(q14o/q14a*100)+' %':'–','auf Anhieb richtig (14 Tage)'],[S.intro.k.length,'Kanji geschrieben'],[full,'Tage mit 4/4'],[days,'Lerntage'],[qa,'Abfragen gesamt'],[all.reduce((a,l)=>a+(l.vbn||0),0),'Vokabelbox-Karten'],[pauseCount(),'Pausentage']].map(([b,s,h])=>`<div class="tile${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
  const start=t-55,cum=[];let base=0;for(const [d,c] of Object.entries(S.intro.d||{}))if(+d<start)base+=c;
  for(let n=start;n<=t;n++){base+=(S.intro.d||{})[n]||0;cum.push(base)}
  drawArea($('#chKanji'),cum,i=>fmt(fromNum(start+i)));
  const acc=[];for(let n=t-13;n<=t;n++){const l=S.log[fromNum(n)];acc.push(l&&l.qa?Math.round((l.qo||0)/l.qa*100):null)}
  drawBars($('#chAcc'),acc,i=>WD[wd(t-13+i)]);
  const end=t+(6-wd(t)),hs=end-18*7+1;let h='';
- for(let n=hs;n<=end;n++){const l=S.log[fromNum(n)],m=l?l.m||0:0;const c=m>=30?'h3':m>=15?'h2':m>0||(l&&l.rv)?'h1':'';h+=`<i class="${c}${n===t?' t':''}" title="${fmt(fromNum(n))}: ${m} Min."></i>`}
+ for(let n=hs;n<=end;n++){const l=S.log[fromNum(n)],m=l?l.m||0:0;const ps=!m&&isPaused(fromNum(n)),c=m>=30?'h3':m>=15?'h2':m>0||(l&&l.rv)?'h1':ps?'ps':'';h+=`<i class="${c}${n===t?' t':''}" title="${fmt(fromNum(n))}: ${ps?'Pause':m+' Min.'}"></i>`}
  $('#heat').innerHTML=h;
  const mon=t-wd(t);let wb='';
  for(let i=7;i>=0;i--){const s=mon-i*7;let m=0;for(let d=0;d<7;d++){const l=S.log[fromNum(s+d)];if(l)m+=l.m||0}wb+=`<div><span class="mute">ab ${fmt(fromNum(s))}</span><div class="bar"><i style="width:${Math.min(100,m/175*100)}%"></i></div><span>${m} Min.</span></div>`}
  $('#wkBars').innerHTML=wb;
  const list=[...keys].reverse().filter(k=>active(k)||S.log[k].n).slice(0,30);
- $('#logList').innerHTML=list.length?list.map(k=>{const l=S.log[k];return `<li><div class="row" style="justify-content:space-between"><b>${new Date(dayNum(k)*864e5).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</b><span>${dayScore(k)}/4 · ${l.m||0} Min.${l.qa?' · '+Math.round((l.qo||0)/l.qa*100)+' % richtig':''}</span></div>${(l.a||[]).length?`<div class="mute">${l.a.map(esc).join(' · ')}</div>`:''}${l.n?`<div>${esc(l.n)}</div>`:''}</li>`}).join(''):'<li class="mute">Noch keine Einträge. Sie entstehen automatisch, sobald du Schritte erledigst.</li>';
+ $('#logList').innerHTML=list.length?list.map(k=>{const l=S.log[k];return `<li><div class="row" style="justify-content:space-between"><b>${new Date(dayNum(k)*864e5).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</b><span>${dayScore(k)}/4 · ${l.m||0} Min.${l.qa?' · '+Math.round((l.qo||0)/l.qa*100)+' % richtig':''}${l.vbn?' · '+l.vbn+' Vokabelbox-Karten':''}</span></div>${(l.a||[]).length?`<div class="mute">${l.a.map(esc).join(' · ')}</div>`:''}${l.n?`<div>${esc(l.n)}</div>`:''}</li>`}).join(''):'<li class="mute">Noch keine Einträge. Sie entstehen automatisch, sobald du Schritte erledigst.</li>';
  $('#tDate').value=today();$('#tDate').max=today();
 }
 function chartBox(svg){const w=Math.max(260,Math.round(svg.getBoundingClientRect().width)||320),h=150;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return{w,h,l:42,r:10,t:16,b:22}}
@@ -1061,6 +1165,10 @@ $('#bkCopy').onclick=async()=>{markBackup();const txt=JSON.stringify(S);try{awai
 function restore(txt){try{const o=JSON.parse(txt);if(!o||o.v!==1||typeof o.srs!=='object')throw 0;load(o);save('srs','meta','log','words');rebuildFromScratch();$('#bkOut').innerHTML='<p>Sicherung geladen.</p>'}catch(e){$('#bkOut').innerHTML='<div class="warnc">Das ist keine gültige Sicherung.</div>'}}
 $('#bkPaste').onclick=()=>restore($('#bkText').value);
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=''};
+$('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+ if(!ok(f)){toast('Bitte ein Startdatum wählen');return}if(to&&(!ok(to)||to<f)){toast('Das Enddatum liegt vor dem Start');return}
+ if(to&&to<today()){pauseDays(Array.from({length:dayNum(to)-dayNum(f)+1},(_,i)=>fromNum(dayNum(f)+i)));toast('Vergangene Tage als Pause eingetragen');return}
+ S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
 function renderSettings(){renderBk();const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
 $('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
