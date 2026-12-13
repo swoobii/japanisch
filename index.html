@@ -13,6 +13,8 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Japanisch</title>
 <meta name="claude:search" content="Persönlicher Japanisch-Lernbegleiter fürs Handy, der durch vier tägliche Schritte führt: Kanji schreiben lernen mit Strichfolge-Animation, Nachzeichnen und Schreiben aus dem Gedächtnis, Wörter mit Kanji im Prüfmodus, Lektionen in einer Sprachlern-App, Vokabelkarten und Hören. Dazu Grammatik-Checkliste N5 und N4, automatisches Lerntagebuch, Wochenplan und Import aus einem Excel-Vokabelexport. Indigo-Kopfband mit Wellenmuster, zinnoberrote Akzente; ähnlich wie RoboKana oder ein SRS-Karteikartentrainer.">
+<meta name="theme-color" content="#0b0d14" id="mTheme">
+<script>(function(){var t='dark';try{var s=JSON.parse(localStorage.getItem('jp-lern-v1')||'{}');if(s&&s.set&&s.set.theme==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +72,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05}
 .ring .c b{font-size:30px;font-weight:900}.ring .c span{font-size:12px;color:var(--mute)}
-.nextlbl{font-size:13px;color:var(--shu);font-weight:700}
+.nextlbl{font-size:13px;color:var(--shu-t);font-weight:700}
 #nextTitle{font-size:21px;margin:2px 0 4px}
 .steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .stepc{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
@@ -93,7 +95,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .stat b{display:block;font-size:26px;line-height:1.1;font-weight:900}
 .stat span{font-size:12px;color:var(--mute)}
 .streak{display:flex;align-items:center;gap:14px}
-.streak b{font-size:44px;color:var(--shu);line-height:1;font-weight:900}
+.streak b{font-size:44px;color:var(--shu-t);line-height:1;font-weight:900}
 .dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
 .dots i{height:34px;border-radius:9px;background:var(--line);display:grid;place-items:center;font-size:12px;font-style:normal;color:var(--mute)}
 .dots i.p{background:#f3b3a7;color:#5a160c}.dots i.on{background:var(--shu);color:#fff}.dots i.t{outline:2px solid var(--ink);outline-offset:1px}
@@ -162,7 +164,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .mc button.right{border-color:var(--ok);background:var(--ok2)}
 .mc button.wrong{border-color:var(--shu);background:var(--shu2)}
 .mc button:disabled{cursor:default;color:var(--ink)}
-.verdict{font-weight:900;font-size:18px;margin-top:12px}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--shu)}
+.verdict{font-weight:900;font-size:18px;margin-top:12px}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--shu-t)}
 .foot{display:grid;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .foot:empty{display:none}
 .foot .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -176,13 +178,13 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .pad .hint.soft path{stroke:light-dark(#c9ccdb,#454b68);opacity:1}
 .pad .hint circle{fill:var(--shu)}
 .pad .hint text{fill:#fff;font:700 6px system-ui;text-anchor:middle}
-.pad .nums text{fill:var(--shu);font:700 5px system-ui;text-anchor:middle}
+.pad .nums text{fill:var(--shu-t);font:700 5px system-ui;text-anchor:middle}
 .pad .ink{stroke:var(--ai);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pad.bad .ink{stroke:var(--shu)}
 .pad.bad{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .padmsg{min-height:24px;margin-top:8px;font-size:15px}
-.padmsg.no{color:var(--shu)}.padmsg.ok{color:var(--ok)}
+.padmsg.no{color:var(--shu-t)}.padmsg.ok{color:var(--ok)}
 .padtools{display:flex;gap:8px;justify-content:center;margin-top:6px}
 </style>
 <div class="lesson hide" id="lesson" role="dialog" aria-modal="true" aria-label="Lernsitzung">
@@ -224,7 +226,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .gitem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);border-radius:0}
 .gitem .t{flex:1}
 .st{font-size:12px;border-radius:99px;padding:3px 10px;white-space:nowrap}
-.st0{background:var(--line);color:var(--mute)}.st1{background:var(--ai2)}.st2{background:var(--shu2);color:var(--shu)}.st3{background:var(--ai);color:#fff}
+.st0{background:var(--line);color:var(--mute)}.st1{background:var(--ai2)}.st2{background:var(--shu2);color:var(--shu-t)}.st3{background:var(--ai);color:#fff}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 .seg button{background:var(--ai2);font-size:14px}.seg button[aria-pressed=true]{background:var(--ai);color:#fff}
 .gex{border-top:1px solid var(--line);padding:12px 0}
@@ -279,7 +281,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .heat i.h1{background:#f4b9ae}.heat i.h2{background:#e8775f}.heat i.h3{background:var(--shu)}
 .heat i.t{outline:2px solid var(--ink);outline-offset:-1px}
 .dots i.ps,.heat i.ps{background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--card) 3px 6px);color:var(--mute)}
-.ldl{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.ldl li{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}.ldl li.ok{color:var(--mute)}.ldl li.now{font-weight:700;color:var(--shu)}.ldl .tst{font-size:12px;color:var(--mute);border-bottom:none;padding-left:26px}
+.ldl{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.ldl li{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}.ldl li.ok{color:var(--mute)}.ldl li.now{font-weight:700;color:var(--shu-t)}.ldl .tst{font-size:12px;color:var(--mute);border-bottom:none;padding-left:26px}
 .pz{text-align:center;padding:10px 0 4px}.pz .face{font-size:44px;line-height:1.2}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wkbars{display:grid;gap:6px;margin-top:8px}
@@ -328,7 +330,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-12.6. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-13.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -366,6 +368,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <select id="setV" class="hide"><option value="device">iPhone-Stimme</option><option value="auto">auto</option></select>
   <div class="fld"><label for="setLd">Lingodeer-Knopf öffnet</label><select id="setLd"><option value="">Noch nicht eingerichtet</option><option value="sc">Kurzbefehl „Lingodeer“ (direkt)</option><option value="store">App Store</option></select></div>
   <div class="fld"><label for="setVb">Vokabelbox-Knopf öffnet</label><select id="setVb"><option value="">Noch nicht eingerichtet</option><option value="sc">Kurzbefehl „Vokabelbox“ (direkt)</option><option value="store">App Store</option></select></div>
+  <label class="swrow" for="setTh"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="setTh"></label>
   <label class="chk"><input type="checkbox" id="setF"> Bei Kanji die Lesung in Klammern zeigen (Grammatik)</label>
   <button class="btn" id="setSave">Einstellungen speichern</button>
   <button class="btn ghost" id="sndTest" style="margin-top:10px">Ton testen: こんにちは</button>
@@ -394,7 +397,121 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav a{display:grid;place-items:center;padding:8px 2px;min-height:62px;text-decoration:none;color:var(--mute);font-size:12px}
 nav a b{font-size:21px;line-height:1.1;font-family:"Klee One",serif}
-nav a[aria-current=page]{color:var(--shu)}
+nav a[aria-current=page]{color:var(--shu-t)}
+</style>
+<style id="modern">
+/* ---------- modern theme: dark first, light on request ---------- */
+:root{
+ --bg:light-dark(#f4f5fa,#0b0d14);
+ --bg2:light-dark(#e9ebf4,#10131d);
+ --card:light-dark(#ffffff,#151925);
+ --card2:light-dark(#f7f8fc,#1b2030);
+ --ink:light-dark(#11142a,#eef0f8);
+ --mute:light-dark(#525870,#a7aec4);
+ --line:light-dark(#dfe2ec,#272d40);
+ --ai:light-dark(#2a3a8c,#4152b8);
+ --ai2:light-dark(#e8ebf8,#1f2538);
+ --shu:#c7321f;
+ --shu-t:light-dark(#b02a17,#ff8a78);
+ --shu2:light-dark(#fde9e5,#3a1a17);
+ --ok:light-dark(#1d7544,#6fd39a);
+ --ok2:light-dark(#e2f3e9,#142e21);
+ --paper:light-dark(#fffdf8,#181c2a);
+ --focus:light-dark(#1d4ed8,#9cc0ff);
+ --glass:light-dark(rgb(255 255 255/.72),rgb(21 25 37/.72));
+ --glass-b:light-dark(rgb(17 20 42/.08),rgb(255 255 255/.08));
+ --shadow:light-dark(0 1px 2px rgb(17 20 42/.06),0 1px 0 rgb(255 255 255/.03) inset);
+ --shadow-l:light-dark(0 12px 32px -12px rgb(17 20 42/.25),0 16px 40px -12px rgb(0 0 0/.6));
+ --r:22px;
+}
+html{background:var(--bg)}
+body{background:radial-gradient(1200px 500px at 85% -10%,light-dark(rgb(65 82 184/.10),rgb(65 82 184/.22)),transparent 60%),radial-gradient(900px 400px at -10% 0%,light-dark(rgb(199 50 31/.06),rgb(199 50 31/.12)),transparent 60%),var(--bg);background-attachment:fixed;padding-bottom:calc(112px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+::selection{background:var(--ai);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.btn{background:linear-gradient(180deg,#d63d29,var(--shu));border-radius:16px;box-shadow:0 8px 20px -10px rgb(199 50 31/.7),0 1px 0 rgb(255 255 255/.18) inset;transition:transform .12s,filter .12s;letter-spacing:.01em}
+.btn:active{transform:scale(.98);filter:brightness(.95)}
+.btn.ghost{background:var(--ai2);box-shadow:none;border:1px solid var(--glass-b)}
+.btn:disabled{background:var(--ai2);box-shadow:none}
+.bar{background:var(--ai2);height:8px}.bar i{background:linear-gradient(90deg,var(--shu),#ef6a4f)}
+.pill{background:var(--ai2)}
+.say{background:var(--card2);border:1px solid var(--glass-b);border-radius:14px}
+.fld input,.fld textarea,.fld select{background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.fld label{font-size:14px;font-weight:600;color:var(--mute)}
+/* floating top bar */
+header{position:sticky;top:0;z-index:15;background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--glass-b);padding-top:env(safe-area-inset-top)}
+header::before{display:none}
+header .wrap{padding-top:10px;padding-bottom:10px}
+header .top{align-items:center}
+header .date{font-size:12px;color:var(--mute);opacity:1;font-weight:600;letter-spacing:.02em}
+header h1{font-size:21px;font-weight:800;letter-spacing:-.01em;margin-top:0}
+#menuBtn{background:var(--ai2);color:var(--ink);border:1px solid var(--glass-b);min-height:40px;font-size:13px;font-weight:800}
+#sync{font-size:11px;color:var(--mute);opacity:1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* floating tab bar */
+nav{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),520px);padding:6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-b);box-shadow:var(--shadow-l);gap:2px}
+nav a{min-height:56px;padding:6px 2px;border-radius:22px;font-size:11px;font-weight:600;color:var(--mute);transition:background .15s,color .15s}
+nav a b{font-size:20px;margin-bottom:1px}
+nav a[aria-current=page]{background:var(--ai2);color:var(--shu-t)}
+/* today */
+.ring .c b{font-weight:800}
+.nextlbl{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+#nextTitle{font-weight:800;letter-spacing:-.01em}
+.stepc{background:var(--card2);border:1px solid var(--glass-b);border-radius:18px;transition:border-color .15s}
+.stepc .no{background:var(--ai2);border-radius:14px}
+.stepc.cur{border:1.5px solid var(--shu);background:light-dark(#fff,#1d2131);box-shadow:0 10px 28px -16px rgb(199 50 31/.8)}
+.stepc.done{background:var(--ok2);border-color:transparent}
+.stepc.done .no{color:light-dark(#fff,#0b0d14)}
+.where{background:var(--ai2);border-radius:12px}
+.banner{background:var(--ai2);border:1px solid var(--glass-b);border-radius:18px}
+.banner.warm{background:var(--shu2)}
+.stat,.tile{background:var(--card2);border:1px solid var(--glass-b);border-radius:18px}
+.tile.hot{background:linear-gradient(160deg,#d63d29,var(--shu));border-color:transparent}
+.dots i{border-radius:10px;background:var(--ai2)}
+.dots i.p{background:light-dark(#f5c0b5,#6a2a20);color:light-dark(#5a160c,#ffd9d2)}
+.dots i.t{outline-color:var(--ink)}
+.heat i{background:var(--ai2)}
+.heat i.h1{background:light-dark(#f5c0b5,#5a241c)}.heat i.h2{background:light-dark(#e8775f,#a43a28)}
+.undo{color:var(--mute)}
+/* lists and chips */
+.chip,.pnav a{background:var(--card2);border:1px solid var(--glass-b)}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.seg button{background:var(--ai2);border-radius:14px}
+.st3{background:var(--ai)}
+.kgrid button{background:var(--card2);border:1px solid var(--glass-b);border-radius:12px}
+.kgrid button.l{background:var(--ai2)}
+.phases div{background:var(--card2);border:1px solid var(--glass-b)}
+.wknav button{background:var(--ai2);border-radius:14px}
+.stepper button{background:var(--ai2);border-radius:14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+/* profile hero */
+.phero{background:radial-gradient(400px 200px at 100% 0%,rgb(255 255 255/.12),transparent 70%),linear-gradient(150deg,#3b4bb0,#26337d 60%,#1c255e);border-radius:26px;box-shadow:var(--shadow-l)}
+.rg{background:rgb(255 255 255/.10);border:1px solid rgb(255 255 255/.10)}
+/* lesson */
+.lesson{background:var(--bg)}
+.lesson .lt{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--glass-b);padding-top:calc(12px + env(safe-area-inset-top))}
+.lesson .lt button{background:var(--ai2);padding:0 14px;border-radius:14px}
+.ans{background:var(--card);border:1px solid var(--glass-b);border-radius:20px;box-shadow:var(--shadow)}
+.mc button{background:var(--card);border:1.5px solid var(--line);border-radius:16px}
+.foot{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--glass-b);border-radius:24px 24px 0 0}
+.pad{border-radius:20px;border:1.5px solid var(--line);box-shadow:var(--shadow)}
+/* sheets */
+.scrim{background:rgb(5 7 12/.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:var(--card);border-radius:28px 28px 0 0;border:1px solid var(--glass-b);border-bottom:0;box-shadow:0 -16px 40px rgb(0 0 0/.35);padding-top:28px}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--line)}
+.bigk{background:var(--ai2);border-radius:22px}
+.ftog{background:var(--ai2);border-radius:16px}
+.toast,#toast{border-radius:16px}
+/* theme switch */
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:12px 0 4px;border-radius:16px;background:var(--card2);border:1px solid var(--glass-b);cursor:pointer}
+.swrow span{font-weight:600}
+.sw{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;border-radius:32px;background:var(--line);border:0;margin:0;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.3);transition:transform .2s}
+.sw:not(:checked){box-shadow:inset 0 0 0 2px var(--mute)}
+.sw:checked{background:var(--ok)}
+.sw:checked::after{transform:translateX(20px)}
+@media (prefers-contrast:more){:root{--glass-b:var(--ink);--mute:var(--ink)}.card,.stepc,.tile,.stat{border-color:var(--ink)}}
+@media (prefers-reduced-transparency:reduce){header,nav,.lesson .lt,.foot{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <nav aria-label="Bereiche">
  <a href="#heute"><b>今</b>Heute</a>
@@ -1005,11 +1122,11 @@ function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Mat
 function finish(){
  if(sess.practice){closeLesson();toast('Gut geübt');return}
  if(sess.speak){recStop();const min=logSession();if(!sess.bonus)setStep('hr',true);
-  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${sess.done} Sätze laut gesprochen, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
+  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${sess.done} Sätze laut gesprochen, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
   $('#lBar').style.width='100%';$('#lCount').textContent='';foot('<button class="btn" id="doneB">Zurück</button>');$('#doneB').onclick=closeLesson;return}
  const min=logSession();if(!sess.bonus)setStep('app',true);
  const st=stepsOf(today()),ld=ldTask(planWeek(),wd(TD()));
- $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu)">完</div><h2>Schritt 1 geschafft</h2><p class="mute">Ca. ${min} Min., automatisch ins Tagebuch eingetragen.</p>${!st.ld&&!ld.mg?`<div class="ans" style="text-align:center"><b>Weiter mit Schritt 2:</b><br>${esc(ld.t)}${ld.c?`<br><span class="mute">${esc(ld.c)}</span>`:''}</div>`:''}`;
+ $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">完</div><h2>Schritt 1 geschafft</h2><p class="mute">Ca. ${min} Min., automatisch ins Tagebuch eingetragen.</p>${!st.ld&&!ld.mg?`<div class="ans" style="text-align:center"><b>Weiter mit Schritt 2:</b><br>${esc(ld.t)}${ld.c?`<br><span class="mute">${esc(ld.c)}</span>`:''}</div>`:''}`;
  $('#lBar').style.width='100%';$('#lCount').textContent='';
  foot((!st.ld&&!ld.mg?`<div class="two">${appBtn('ld','Lingodeer öffnen',true,'toLd')}<button class="btn ghost" id="doneB">Zurück</button></div>`:'<button class="btn" id="doneB">Zurück</button>'));
  $('#doneB').onclick=closeLesson;const tl=$('#toLd');if(tl)tl.addEventListener('click',()=>setTimeout(closeLesson,300));
@@ -1250,7 +1367,9 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  if(!ok(f)){toast('Bitte ein Startdatum wählen');return}if(to&&(!ok(to)||to<f)){toast('Das Enddatum liegt vor dem Start');return}
  if(to&&to<today()){pauseDays(Array.from({length:dayNum(to)-dayNum(f)+1},(_,i)=>fromNum(dayNum(f)+i)),2);toast('Vergangene Tage als Pause eingetragen');return}
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
-function renderSettings(){renderBk();$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+function applyTheme(){const t=S.set&&S.set.theme==='light'?'light':'dark';document.documentElement.dataset.theme=t;const m=document.getElementById('mTheme');if(m)m.content=t==='light'?'#f4f5fa':'#0b0d14'}
+$('#setTh').onchange=e=>{S.set.theme=e.target.checked?'light':'dark';applyTheme();save('meta');toast(e.target.checked?'Helles Design an':'Dunkles Design an')};
+function renderSettings(){renderBk();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
 $('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,spPerDay:Math.min(10,Math.max(0,Math.round(+$('#setSp').value)||0)),furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
 $('#sndTest').onclick=()=>{const o=$('#sndOut');o.textContent=ttsInfo+' · spreche …';say('こんにちは、にほんご',m=>{o.textContent=m})};
