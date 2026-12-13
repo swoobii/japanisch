@@ -349,7 +349,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <section class="card" id="p-log">
   <h2>Tagebuch</h2>
   <p class="mute" style="margin:6px 0 0">Wird automatisch geführt. Lernzeit außerhalb der Schritte kannst du nachtragen.</p>
-  <div class="row" style="margin:10px 0"><input type="date" id="tDate" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:16px"><button class="say" id="tEdit">Tag nachtragen</button></div>
+  <div class="row" style="margin:10px 0"><input type="date" id="tDate" aria-label="Datum zum Nachtragen" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:16px"><button class="say" id="tEdit">Tag nachtragen</button></div>
   <ul class="logl" id="logList"></ul>
  </section>
  <section class="card" id="p-pause">
@@ -446,7 +446,7 @@ header .wrap{padding-top:10px;padding-bottom:10px}
 header .top{align-items:center}
 header .date{font-size:12px;color:var(--mute);opacity:1;font-weight:600;letter-spacing:.02em}
 header h1{font-size:21px;font-weight:800;letter-spacing:-.01em;margin-top:0}
-#menuBtn{background:var(--ai2);color:var(--ink);border:1px solid var(--glass-b);min-height:40px;font-size:13px;font-weight:800}
+#menuBtn{background:var(--ai2);color:var(--ink);border:1px solid var(--glass-b);min-height:44px;font-size:13px;font-weight:800}
 #sync{font-size:11px;color:var(--mute);opacity:1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* floating tab bar */
 nav{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),520px);padding:6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-b);box-shadow:var(--shadow-l);gap:2px}
@@ -661,19 +661,19 @@ const LD1_SEC=[7,17,27,36,45,54,64],LD2_SEC=[8,16,24,32,40,48,56],LD2_N=LD2.leng
 const CRS={j1:{u:LD1,sec:LD1_SEC,n:'Japanese 1'},j2:{u:LD2,sec:LD2_SEC,n:'Japanese 2'}};
 const uLabel=(c,i)=>{const U=CRS[c].u,n=U[i][0],all=U.filter(x=>x[0]===n).length;return all>1?n+' '+U.slice(0,i+1).filter(x=>x[0]===n).length:n};
 const ld1Label=i=>uLabel('j1',i),ld2Label=i=>'Einheit '+(i+1)+' „'+uLabel('j2',i)+'“';
-const ldP=()=>{const p=S.ld.p||{};let j2=p.j2;if(j2==null){const k=LD2.findIndex(x=>x[0]===S.ld.last);j2=k>=0?k+1:Math.min(LD2_N,Math.round((S.ld.pct||0)/100*LD2_N))}return{j1:p.j1??0,j2r:p.j2r??0,j2,l:p.l??0}};
+const ldP=()=>{const p=S.ld.p||{};let j2=p.j2;if(j2==null){const k=LD2.findIndex(x=>x[0]===S.ld.last);j2=k>=0?k+1:Math.min(LD2_N,Math.round((S.ld.pct||0)/100*LD2_N))}return{j1:p.j1??0,j2r:p.j2r??0,j2,l:p.l??0,rt:p.rt??j2}};
 const ldPct=()=>Math.min(100,Math.round(ldP().j2/LD2_N*100));
-const ldRevT=p=>p.j2;
+const ldRevT=p=>Math.min(p.rt,p.j2);
 const ldPhase=()=>{const p=ldP();return p.j1<LD1.length?'j1':p.j2r<ldRevT(p)?'j2r':p.j2<LD2_N?'j2':'done'};
 function chunk(c,a,lim){const sec=CRS[c].sec,end=Math.min(sec.find(e=>e>a)||lim,lim),rem=end-a,n=rem<=7?rem:Math.ceil(rem/2);return[a,a+n]}
-function revTask(c,a,b,ph){const U=CRS[c].u,test=CRS[c].sec.includes(b)&&!(c==='j2'&&b>=ldP().j2&&!CRS[c].sec.includes(ldP().j2));
+function revTask(c,a,b,ph){const U=CRS[c].u,test=CRS[c].sec.includes(b);
  return{ph,a,b,c2:c,t:CRS[c].n+' wiederholen: Einheit '+(a+1)+(b-a>1?' bis '+b:''),p:'Mach in jeder Einheit nur die letzte Lektion. Sitzt etwas nicht, mach die ganze Einheit.'+(test?' Zum Schluss den „TEST OUT“ unter „'+U[b-1][0]+'“.':''),c:U.slice(a,b).map((x,i)=>uLabel(c,a+i)).join(' · ')}}
 function ldTask(w,dow){
  const p=ldP(),ph=ldPhase();
  if(dow===6)return{t:'Lingodeer: Wiederholung',p:'Tippe in Lingodeer unten auf „Wiederholen“ und mach die fälligen Karten. Heute keine neue Lektion.',c:'',rev:1};
  if(dow===5&&w>=5&&w<=22)return{t:'Marugoto statt Lingodeer',p:'Heute zur Abwechslung: Marugoto A2, Lektion '+(w-4)+' lesen und das Audio dazu anhören. Lingodeer hat heute Pause.',c:'',mg:1};
  if(ph==='j1'){const [a,b]=chunk('j1',p.j1,LD1.length);return revTask('j1',a,b,ph)}
- if(ph==='j2r'){const [a,b]=chunk('j2',p.j2r,p.j2);return revTask('j2',a,b,ph)}
+ if(ph==='j2r'){const [a,b]=chunk('j2',p.j2r,ldRevT(p));return revTask('j2',a,b,ph)}
  if(ph==='j2'){const L=LD2[p.j2][1],last=p.l+1>=L,test=last&&LD2_SEC.includes(p.j2+1);
   return{ph,L,t:'Japanese 2: '+ld2Label(p.j2),p:'Mach die nächste Lektion komplett: Lernen, dann alle Übungen bis zum Ende.'+(test?' Danach kommt der „TEST OUT“, den kannst du freiwillig machen.':''),c:'Lektion '+(p.l+1)+' von '+L+' · Japanese 2 zu '+ldPct()+' %'}}
  return{ph,t:'Lingodeer: schwache Einheiten',p:'Japanese 2 ist durch. Wiederhole die Einheiten, in denen du am meisten Fehler hattest.',c:''};
@@ -794,7 +794,7 @@ function ldDone(){
   if(g)openGram(g,true);else toast(ldT.ph==='j2'&&np.j2>p.j2?'Einheit geschafft!':'Schritt 2 erledigt');
  };
 }
-function setLd(np){S.ld.p={j1:np.j1,j2r:np.j2r,j2:np.j2,l:np.l};S.ld.pct=ldPct();const ph=ldPhase();S.ld.last=np.j2>0?LD2[np.j2-1][0]:''}
+function setLd(np){const rt=np.rt??ldP().rt;S.ld.p={j1:np.j1,j2r:np.j2r,j2:np.j2,l:np.l,rt};S.ld.pct=ldPct();const ph=ldPhase();S.ld.last=np.j2>0?LD2[np.j2-1][0]:''}
 function ldEdit(){
  const p=ldP(),opt=(n,v,f)=>Array.from({length:n+1},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${f(i)}</option>`).join('');
  openSheet(`<h2>Lingodeer-Stand korrigieren</h2><p class="mute" style="margin:6px 0 0">Nur nötig, wenn du in Lingodeer mehr oder weniger gemacht hast als eingetragen.</p>
@@ -803,7 +803,7 @@ function ldEdit(){
  <div class="fld"><label for="e2">Japanese 2 wiederholt bis</label><select id="e2">${opt(LD2_N,Math.min(p.j2r,LD2_N),i=>i?'Einheit '+i+' · '+esc(uLabel('j2',i-1)):'noch nichts')}</select></div>
  <div class="fld"><label for="e4">Lektionen in der nächsten Einheit schon gemacht</label><select id="e4">${opt(3,Math.min(p.l,3),String)}</select></div>
  <button class="btn" id="eSave">Speichern</button>`,true);
- $('#eSave').onclick=()=>{const j2=+$('#e3').value;setLd({j1:+$('#e1').value,j2r:Math.min(j2,+$('#e2').value),j2,l:j2<LD2_N?Math.min(+$('#e4').value,LD2[j2][1]-1):0});save('meta');closeSheet();render();toast('Lingodeer-Stand gespeichert')};
+ $('#eSave').onclick=()=>{const j2=+$('#e3').value;setLd({j1:+$('#e1').value,j2r:Math.min(j2,+$('#e2').value),rt:Math.min(ldP().rt,j2),j2,l:j2<LD2_N?Math.min(+$('#e4').value,LD2[j2][1]-1):0});save('meta');closeSheet();render();toast('Lingodeer-Stand gespeichert')};
 }
 function vbDone(){
  openSheet(`<h2>Vokabelbox erledigt</h2><div class="fld"><label for="vbN">Wie viele Karten hast du geschafft? (freiwillig)</label><input id="vbN" type="number" min="1" max="3000" inputmode="numeric" placeholder="z. B. 40"></div><button class="btn" id="vbSave">Speichern</button><button class="btn ghost" id="vbSkip" style="margin-top:10px">Ohne Zahl abhaken</button>`,true);
@@ -1008,7 +1008,7 @@ function kStage(q,stage){
 function finishKStage(q,r){
  const t=TD();
  if(q.t==='kintro'){
-  if(!S.intro.k.includes(q.c)){S.intro.k.push(q.c);S.intro.d[t]=(S.intro.d[t]||0)+1}
+  if(!S.intro.k.includes(q.c)){S.intro.k.push(q.c);if(!sess.bonus)S.intro.d[t]=(S.intro.d[t]||0)+1}
   if(!S.srs['k:'+q.c])S.srs['k:'+q.c]={i:0,e:2.5,r:0,l:0,d:t};
   save('meta','srs');
  }else if(q.t==='krel'){const c=S.srs['k:'+q.c];if(c){c.d=t+1;c.i=1;save('srs')}}
@@ -1112,7 +1112,7 @@ function sQuiz(q){
   $('#lFoot').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b||q.done)return;q.done=1;$('#lFoot').onclick=null;const g=+b.dataset.sg;
    grade(q.id,g);sess.done++;if(g)sess.ok++;
    const t=today(),l={...dayLog(t)};l.sp=(l.sp||0)+1;S.log[t]=l;save('log','srs');
-   if(q.neu){const T=TD();S.intro.s[T]=(S.intro.s[T]||0)+1;save('meta')}
+   if(q.neu&&!sess.bonus){const T=TD();S.intro.s[T]=(S.intro.s[T]||0)+1;save('meta')}
    if(g===0&&!sess.fail.has(q.id)){sess.fail.add(q.id);Q.push({t:'sq',id:q.id,again:1})}
    next()};
   $('#spA').scrollIntoView({block:'nearest'})};
@@ -1301,8 +1301,8 @@ function drawBars(svg,vals,lab){
  (vals.every(v=>v===null)?`<text x="${(l+w-r)/2}" y="${h/2}" text-anchor="middle">Noch keine Abfragen</text>`:'');
 }
 let resizeT;window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(!$('#v-profil').classList.contains('hide'))renderLog()},200)});
-$('#tEdit').onclick=()=>{const d=$('#tDate').value;if(!d||d>today())return;const l=S.log[d]||{m:0,a:[],n:''};let f={m:l.m||0,a:[...(l.a||[])]};
- openSheet(`<h2>${fmt(d)} nachtragen</h2><p class="mute" style="margin:6px 0 0">Für Lernzeit außerhalb der Schritte, zum Beispiel Marugoto am Wochenende.</p><div class="stepper" style="margin-top:12px"><button id="eM" aria-label="5 Minuten weniger">−</button><output id="eO">${f.m} Min.</output><button id="eP" aria-label="5 Minuten mehr">+</button></div><div class="chips" id="eC" style="margin:14px 0"></div><input id="eN" value="${esc(l.n||'')}" placeholder="Notiz" maxlength="200" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px"><button class="btn" id="eS" style="margin-top:12px">Speichern</button>`);
+$('#tEdit').onclick=()=>{const d=$('#tDate').value;if(!d){toast('Bitte erst ein Datum wählen');return}if(d>today()){toast('Die Zukunft kann man nicht nachtragen');return}const l=S.log[d]||{m:0,a:[],n:''};let f={m:l.m||0,a:[...(l.a||[])]};
+ openSheet(`<h2>${fmt(d)} nachtragen</h2><p class="mute" style="margin:6px 0 0">Für Lernzeit außerhalb der Schritte, zum Beispiel Marugoto am Wochenende.</p><div class="stepper" style="margin-top:12px"><button id="eM" aria-label="5 Minuten weniger">−</button><output id="eO">${f.m} Min.</output><button id="eP" aria-label="5 Minuten mehr">+</button></div><div class="chips" id="eC" style="margin:14px 0"></div><input id="eN" aria-label="Notiz" value="${esc(l.n||'')}" placeholder="Notiz" maxlength="200" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px"><button class="btn" id="eS" style="margin-top:12px">Speichern</button>`);
  const dc=()=>{$('#eO').textContent=f.m+' Min.';$('#eC').innerHTML=ACTS.map(a=>`<button class="chip" aria-pressed="${f.a.includes(a)}" data-ea="${esc(a)}">${esc(a)}</button>`).join('')};dc();
  $('#eM').onclick=()=>{f.m=Math.max(0,f.m-5);dc()};$('#eP').onclick=()=>{f.m=Math.min(300,f.m+5);dc()};
  $('#eC').onclick=e=>{const b=e.target.closest('[data-ea]');if(!b)return;const v=b.dataset.ea;f.a=f.a.includes(v)?f.a.filter(x=>x!==v):[...f.a,v];dc()};
@@ -1360,7 +1360,14 @@ $('#bkFileSave').onclick=async()=>{
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();markBackup();$('#bkOut').innerHTML='<p>Sicherungsdatei erstellt.</p>'}catch(e){$('#bkOut').innerHTML='<div class="warnc">Speichern ging nicht. Nutze „Als Text kopieren“.</div>'}
 };
 $('#bkCopy').onclick=async()=>{markBackup();const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);$('#bkOut').innerHTML='<p>In die Zwischenablage kopiert. Füg den Text z. B. in eine Notiz ein.</p>'}catch(e){$('#bkText').value=txt;$('#bkText').select();$('#bkOut').innerHTML='<p>Kopieren nicht erlaubt. Der Text steht oben markiert, kopier ihn von Hand.</p>'}};
-function restore(txt){try{const o=JSON.parse(txt);if(!o||o.v!==1||typeof o.srs!=='object')throw 0;load(o);save('srs','meta','log','words');rebuildFromScratch();$('#bkOut').innerHTML='<p>Sicherung geladen.</p>'}catch(e){$('#bkOut').innerHTML='<div class="warnc">Das ist keine gültige Sicherung.</div>'}}
+function restore(txt){let o;try{o=JSON.parse(txt);if(!o||o.v!==1||typeof o.srs!=='object')throw 0}catch(e){$('#bkOut').innerHTML='<div class="warnc">Das ist keine gültige Sicherung.</div>';return}
+ const sum=x=>{const lg=Object.keys(x.log||{}).filter(k=>{const l=x.log[k];return l&&((l.m||0)>0||(l.rv||0)>0||Object.keys(l.st||{}).length)}).sort();return{k:((x.intro||{}).k||[]).length,c:Object.keys(x.srs||{}).length,last:lg.pop()||''}};
+ const a=sum(o),b=sum(S),older=(a.last&&b.last&&a.last<b.last)||a.k<b.k;
+ const line=(t,x)=>`<li><b>${t}:</b> ${x.k} Kanji, ${x.c} Karten im Training, letzter Lerntag ${x.last?fmt(x.last):'–'}</li>`;
+ openSheet(`<h2>Sicherung laden?</h2><p>Dein aktueller Stand auf diesem Gerät wird durch die Sicherung ersetzt.</p><ul style="padding-left:20px;line-height:1.6">${line('Sicherung',a)}${line('Jetzt auf dem Gerät',b)}</ul>${older?'<div class="warnc">Achtung: Die Sicherung ist älter oder enthält weniger als dein aktueller Stand. Neuerer Fortschritt ginge verloren.</div>':''}<button class="btn" id="rsOk">Ja, Sicherung laden</button><button class="btn ghost" id="rsNo" style="margin-top:10px">Abbrechen</button>`,true);
+ $('#rsNo').onclick=closeSheet;
+ $('#rsOk').onclick=()=>{try{load(o);save('srs','meta','log','words');closeSheet();rebuildFromScratch();$('#bkOut').innerHTML='<p>Sicherung geladen.</p>';toast('Sicherung geladen')}catch(e){closeSheet();$('#bkOut').innerHTML='<div class="warnc">Die Sicherung konnte nicht geladen werden.</div>'}};
+}
 $('#bkPaste').onclick=()=>restore($('#bkText').value);
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=''};
 $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
