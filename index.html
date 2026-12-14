@@ -334,7 +334,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-14.2. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-14.3. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -796,12 +796,12 @@ function toast(t){const el=document.createElement('div');el.textContent=t;el.set
 function ldDone(){
  const ldT=ldTask(planWeek(),wd(TD()));
  if(ldT.mg||ldT.rev){setStep('ld',true);renderHeute();renderLog();toast('Schritt 2 erledigt');return}
- const p=ldP(),open=G.filter(g=>(S.gram[g.id]??g.s)<3).sort((a,b)=>(S.gram[a.id]??a.s)-(S.gram[b.id]??b.s));
+ const p=ldP();
  let q='';
  if(ldT.ph==='j1'||ldT.ph==='j2r')q=`<div class="fld"><label for="ldHow">Bis wohin bist du gekommen?</label><select id="ldHow">${CRS[ldT.c2].u.slice(ldT.a,ldT.b).map((x,i)=>`<option value="${ldT.a+i+1}"${ldT.a+i+1===ldT.b?' selected':''}>bis Einheit ${ldT.a+i+1} · ${esc(uLabel(ldT.c2,ldT.a+i))}${ldT.a+i+1===ldT.b?' (alles)':''}</option>`).join('')}</select></div>`;
  else if(ldT.ph==='j2')q=`<div class="fld"><label for="ldHow">${esc(ld2Label(p.j2))}</label><select id="ldHow"><option value="l">Lektion ${p.l+1} von ${ldT.L} fertig</option>${p.l+1<ldT.L?`<option value="c">Ganze Einheit fertig</option>`:''}</select></div>`;
  openSheet(`<h2>Lingodeer erledigt</h2><p class="mute" style="margin:6px 0 0">Kurz eintragen, dann weiß die App morgen, was dran ist.</p>${q}
- <div class="fld"><label for="ldG">Welche Grammatik kam vor? (freiwillig)</label><select id="ldG"><option value="">– keine Angabe –</option>${open.map(g=>`<option value="${esc(g.id)}">N${g.lv} · ${esc(plain(g.t))}</option>`).join('')}</select></div>
+
  <button class="btn" id="ldSave">Speichern</button>`,true);
  $('#ldSave').onclick=()=>{
   const h=$('#ldHow')?$('#ldHow').value:'',np={...p};
@@ -809,9 +809,8 @@ function ldDone(){
   else if(ldT.ph==='j2r')np.j2r=Math.min(p.j2,Math.max(p.j2r,+h||ldT.b));
   else if(ldT.ph==='j2'){np.l=p.l+1;if(h==='c'||np.l>=ldT.L){np.j2=Math.min(LD2_N,p.j2+1);np.l=0}}
   setLd(np);S.ld.n=(S.ld.n||0)+1;
-  const g=$('#ldG').value;if(g){const gg=G.find(x=>x.id===g);if(gg&&(S.gram[g]??gg.s)<1)S.gram[g]=1}
   save('meta');setStep('ld',true);closeSheet();renderHeute();renderGram();renderPlan();renderLog();
-  if(g)openGram(g,true);else toast(ldT.ph==='j2'&&np.j2>p.j2?'Einheit geschafft!':'Schritt 2 erledigt');
+  toast(ldT.ph==='j2'&&np.j2>p.j2?'Einheit geschafft!':'Schritt 2 erledigt');
  };
 }
 function setLd(np){const rt=np.rt??ldP().rt;S.ld.p={j1:np.j1,j2r:np.j2r,j2:np.j2,l:np.l,rt};S.ld.pct=ldPct();const ph=ldPhase();S.ld.last=np.j2>0?LD2[np.j2-1][0]:''}
@@ -975,7 +974,7 @@ function startSession(bonus){
 function startSpeak(bonus){
  const w=speakToday(bonus),Qs=[...w.nw.map(x=>({t:'sintro',id:x.id})),...shuffle(w.due.map(id=>({t:'sq',id}))),...w.nw.map(x=>({t:'sq',id:x.id,neu:1}))];
  if(!Qs.length){toast(bonus?'Alle Sätze sind schon im Training':'Gerade nichts zu sprechen');return}
- Q=Qs;qi=0;sess={start:Date.now(),done:0,bonus,ok:0,fail:new Set(),practice:false,speak:true};openLesson();
+ Q=Qs;qi=0;sess={start:Date.now(),done:0,bonus,ok:0,fail:new Set(),practice:false,speak:true,spIds:new Set()};openLesson();
 }
 function startPractice(ch){Q=[{t:'kprac',c:ch}];qi=0;sess={start:Date.now(),done:0,bonus:true,ok:0,fail:new Set(),practice:true};openLesson()}
 function openLesson(){closeSheet();$('#lesson').classList.remove('hide');document.body.style.overflow='hidden';show()}
@@ -1190,7 +1189,14 @@ function sIntro(q){
  const x=SPI(q.id);let n=0;
  $('#fc').innerHTML=`<div class="kind"><span>Neuer Satz · ${esc(x.tp)} · ${reg(x)}</span></div><div class="prompt" style="margin-top:14px">${esc(x.de)}</div>${spAnswer(x)}<p class="mute" style="margin:14px 0 0">Hör zu und sprich den Satz <b>dreimal laut</b> nach. Achte auf Rhythmus und Melodie, nicht nur auf die Wörter.</p><div id="recHost" style="margin-top:12px"></div>`;
  recUI($('#recHost'));say(plain(x.jp));
- const upd=()=>{foot(n<3?`<button class="btn" id="nx">Nachgesprochen (${n}/3)</button>`:'<button class="btn" id="nx">Weiter</button>');$('#nx').onclick=()=>{if(n<3){n++;if(n<3)say(plain(x.jp));upd()}else{recStop();sess.done++;next()}}};upd();
+ const upd=()=>{foot((n===0?'<button class="btn ghost" id="known">Kann ich schon, nächster Satz</button>':'')+(n<3?`<button class="btn" id="nx">Nachgesprochen (${n}/3)</button>`:'<button class="btn" id="nx">Weiter</button>'));$('#nx').onclick=()=>{if(n<3){n++;if(n<3)say(plain(x.jp));upd()}else{recStop();sess.done++;sess.spIds.add(q.id);next()}};const kb=$('#known');if(kb)kb.onclick=()=>spKnown(q)};upd();
+}
+function spKnown(q){
+ recStop();const T=TD();S.srs[q.id]={i:30,e:2.6,r:3,l:0,d:T+30,last:2};save('srs');
+ Q=Q.filter((y,i)=>i<=qi||y.id!==q.id);
+ const inQ=new Set(Q.map(y=>y.id)),nx=SP.find(y=>!S.srs[y.id]&&!inQ.has(y.id));
+ if(nx){Q.splice(qi+1,0,{t:'sintro',id:nx.id});Q.push({t:'sq',id:nx.id,neu:1})}
+ toast(nx?'Übersprungen, hier kommt ein neuer Satz':'Übersprungen');next();
 }
 function sQuiz(q){
  const x=SPI(q.id);
@@ -1200,7 +1206,7 @@ function sQuiz(q){
  $('#nx').onclick=()=>{recStop();$('#spA').innerHTML=spAnswer(x)+'<p class="mute" style="margin:10px 0 0">Sprich die Lösung einmal nach. Eine andere natürliche Formulierung zählt auch als richtig.</p>';say(plain(x.jp));
   foot('<div class="mute" style="text-align:center;font-size:14px">Wie lief es?</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn ghost" data-sg="0">Nicht gewusst</button><button class="btn ghost" data-sg="1">Mit Fehlern</button><button class="btn" data-sg="2">Richtig</button></div>');
   $('#lFoot').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b||q.done)return;q.done=1;$('#lFoot').onclick=null;const g=+b.dataset.sg;
-   grade(q.id,g);sess.done++;if(g)sess.ok++;
+   grade(q.id,g);sess.done++;sess.spIds.add(q.id);if(g)sess.ok++;
    const t=today(),l={...dayLog(t)};l.sp=(l.sp||0)+1;S.log[t]=l;save('log','srs');
    if(q.neu&&!sess.bonus){const T=TD();S.intro.s[T]=(S.intro.s[T]||0)+1;save('meta')}
    if(g===0&&!sess.fail.has(q.id)){sess.fail.add(q.id);Q.push({t:'sq',id:q.id,again:1})}
@@ -1212,8 +1218,8 @@ function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Mat
 function finish(){
  if(sess.kp){kpEnd();return}
  if(sess.practice){closeLesson();toast('Gut geübt');return}
- if(sess.speak){recStop();const min=logSession();if(!sess.bonus)setStep('hr',true);
-  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${sess.done} Sätze laut gesprochen, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
+ if(sess.speak){recStop();const said=sess.spIds.size;const min=logSession();if(!sess.bonus)setStep('hr',true);
+  $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${said} ${said===1?'Satz':'Sätze'} laut geübt, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
   $('#lBar').style.width='100%';$('#lCount').textContent='';foot('<button class="btn" id="doneB">Zurück</button>');$('#doneB').onclick=closeLesson;return}
  const min=logSession();if(!sess.bonus)setStep('app',true);
  const st=stepsOf(today()),ld=ldTask(planWeek(),wd(TD()));
