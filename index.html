@@ -207,6 +207,10 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
 .bigk{width:96px;height:96px;border-radius:20px;background:var(--ai2);display:grid;place-items:center;font-size:64px;line-height:1;flex:none}
 </style>
 <main class="wrap hide" id="v-kanji">
+ <section class="card" id="kpCard">
+  <div class="kptop"><div><h2>Kanji üben</h2><p class="mute" style="margin:4px 0 0" id="kpInfo"></p></div><div class="face jp" style="font-size:40px;margin:0" aria-hidden="true">練</div></div>
+  <button class="btn" id="kpStart" style="margin-top:12px">Übung starten</button>
+ </section>
  <section class="card">
   <h2 id="kHead">Kanji in deiner Reihenfolge</h2>
   <p class="mute" style="margin:6px 0 0">Sortiert nach deinem Wortschatz: Zeichen, die in vielen deiner Vokabeln vorkommen, kommen zuerst. Nach jedem Import wird neu sortiert. Tippe ein Zeichen für Details und zum Schreiben üben.</p>
@@ -330,7 +334,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-14.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-14.2. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -402,6 +406,19 @@ nav a b{font-size:21px;line-height:1.1;font-family:"Klee One",serif}
 nav a[aria-current=page]{color:var(--shu-t)}
 </style>
 <style id="modern">
+.mn{margin-top:14px;padding:14px;border-radius:16px;background:var(--ai2);border:1px solid var(--glass-b)}
+.mn .mnh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.mn .bs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.mn .bs span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:var(--card);border:1px solid var(--glass-b);font-size:14px}
+.mn .bs b{font-size:20px;font-weight:500}
+.mn p{margin:0;line-height:1.55}
+.mn textarea{width:100%;margin-top:10px;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:inherit;font-size:16px}
+.kpc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.kpc button{min-height:88px;font-size:44px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.kpc button.right{border-color:var(--ok);background:var(--ok2)}.kpc button.wrong{border-color:var(--shu);background:var(--shu2)}
+.kpsum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.kpsum span{font-size:28px;padding:6px 12px;border-radius:14px;background:var(--shu2)}
+.kptop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
 /* ---------- modern theme: dark first, light on request ---------- */
 :root{
  --bg:light-dark(#f4f5fa,#0b0d14);
@@ -543,7 +560,7 @@ const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const fmt=s=>{const p=s.split('-');return Number(p[2])+'.'+Number(p[1])+'.'};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ACTS=['Lern-App','Lingodeer','Vokabelbox','Hören','Marugoto','Sprechen','Lesen','Anime/Manga'];
+const ACTS=['Lern-App','Kanji-Übung','Lingodeer','Vokabelbox','Hören','Marugoto','Sprechen','Lesen','Anime/Manga'];
 const APPS={ld:{name:'LingoDeer',sc:'Lingodeer',store:'https://apps.apple.com/de/app/id1261193709'},vb:{name:'VocaBox (früher VokabelBox)',sc:'Vokabelbox',store:'https://apps.apple.com/de/app/id1008337019'}};
 const appUrl=k=>{const m=(S.set.links||{})[k];if(m==='store')return APPS[k].store;if(m==='sc')return 'shortcuts://run-shortcut?name='+encodeURIComponent(APPS[k].sc);return ''};
 const appBtn=(k,label,primary,id)=>{const u=appUrl(k),c=`btn${primary?'':' ghost'}`,i=id?` id="${id}"`:'';if(!u)return `<button class="${c}" data-setup="${k}"${i}>${label}</button>`;return u.startsWith('https:')?`<a class="${c}" href="${u}" target="_blank" rel="noopener"${i}>${label}</a>`:`<a class="${c}" href="${u}"${i}>${label}</a>`};
@@ -552,7 +569,7 @@ const MAXQ=60,STEPS=['app','ld','vb','hr','li'],STEP_MIN={app:0,ld:10,vb:5,hr:0,
 
 /* ---------- state ---------- */
 const KEY='jp-lern-v1',SYNCKEY='jp-lern-synced';
-const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{},s:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:3,wordsPerDay:10,spPerDay:3,mig:4},ld:{last:'',pct:33,n:0},pause:{days:{},applied:{},vac:null},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
+const blank=()=>({v:1,srs:{},intro:{k:[],d:{},w:{},s:{}},gram:{},plan:{},log:{},words:null,kxd:{},set:{start:'2026-12-14',perDay:3,wordsPerDay:10,spPerDay:3,mig:4},ld:{last:'',pct:33,n:0},pause:{days:{},applied:{},vac:null},notes:{},onb:0,lastBackup:0,ts:{srs:0,meta:0,log:0,words:0}});
 let S=blank();
 function load(o){
  const b=blank();o=o||{};
@@ -564,13 +581,14 @@ function load(o){
  if((S.set.mig||0)<3){if(S.set.perDay===4)S.set.perDay=5;if(S.set.wordsPerDay===8)S.set.wordsPerDay=10;S.set.mig=3}
  if(S.set.mig<4){if(S.set.perDay===5)S.set.perDay=3;if(!S.set.spPerDay)S.set.spPerDay=3;S.set.mig=4}
  if(!S.intro.s||typeof S.intro.s!=='object')S.intro.s={};
+ if(!S.notes||typeof S.notes!=='object')S.notes={};
 }
 try{const raw=localStorage.getItem(KEY);if(raw)load(JSON.parse(raw))}catch(e){}
-let SP=[],K=[],KI={},ST={},G=[],WB=[],KM=null,W=[],WI={},ORDER=[];
+let MN={},SP=[],K=[],KI={},ST={},G=[],WB=[],KM=null,W=[],WI={},ORDER=[];
 let db=null,uid=null,dirty=new Set(),pushT=0,dbReady=false;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=(...secs)=>{const t=Date.now();for(const s of secs){S.ts[s]=t;dirty.add(s)}persist();clearTimeout(pushT);pushT=setTimeout(push,1200)};
-const secData=s=>s==='srs'?{srs:S.srs}:s==='meta'?{intro:S.intro,gram:S.gram,plan:S.plan,set:S.set,ld:S.ld,pause:S.pause,onb:S.onb,kxd:S.kxd}:s==='log'?{log:S.log}:{words:S.words};
+const secData=s=>s==='srs'?{srs:S.srs}:s==='meta'?{intro:S.intro,gram:S.gram,plan:S.plan,set:S.set,ld:S.ld,pause:S.pause,notes:S.notes,onb:S.onb,kxd:S.kxd}:s==='log'?{log:S.log}:{words:S.words};
 let pushing=false;
 async function push(){
  if(!dbReady||pushing)return;pushing=true;
@@ -980,12 +998,82 @@ function show(){
  if(q.t==='wq')return wQuiz(q);
  if(q.t==='sintro')return sIntro(q);
  if(q.t==='sq')return sQuiz(q);
+ if(q.t==='kp')return kpShow(q);
 }
 /* kanji learning stages: 0 look+watch, 1 trace, 2 recall (repeat recall if hints) */
+function mnHtml(k,edit){
+ const m=MN[k.k]||{},own=(S.notes||{})[k.k]||'';
+ if(!m.b&&!m.m&&!edit&&!own)return '';
+ const bs=m.b&&m.b.length?`<div class="bs">${m.b.map(([c,n])=>`<span><b class="jp">${esc(c)}</b>${esc(n)}</span>`).join('<span style="background:none;border:0;padding:0">+</span>')}</div>`:'';
+ return `<div class="mn"><div class="mnh">Eselsbrücke</div>${bs}${m.m?`<p>${esc(m.m)}</p>`:''}${own&&!edit?`<p style="margin-top:8px"><b>Deine:</b> ${esc(own)}</p>`:''}${edit?`<label class="mute" for="ownMn" style="display:block;margin-top:10px;font-size:14px">Deine eigene Eselsbrücke (selbst ausgedachte merkt man sich am besten)</label><textarea id="ownMn" maxlength="300" placeholder="z. B. eine Geschichte zu den Bausteinen">${esc(own)}</textarea>`:''}</div>`;
+}
+function bindOwnMn(ch){const t=$('#ownMn');if(!t)return;t.onchange=()=>{const v=t.value.trim();if(v)S.notes[ch]=v;else delete S.notes[ch];save('meta');toast('Eselsbrücke gespeichert')}}
+/* ---------- kanji practice (known kanji only) ---------- */
+const KP_N=10;
+function kpKnown(){return S.intro.k.filter(c=>KI[c])}
+function kpWeight(c){const r=S.srs['k:'+c];if(!r)return 2;return 1+(r.last===0?3:0)+Math.max(0,3-(r.r||0))+((r.e||2.5)<2.2?2:0)+((sess&&sess.kpMiss&&sess.kpMiss[c])||0)*2}
+function kpPick(list,n){const pool=list.map(c=>({c,w:kpWeight(c)})),out=[];while(out.length<n&&pool.length){let s=0;for(const p of pool)s+=p.w;let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break}out.push(pool[i].c);pool.splice(i,1);if(!pool.length&&out.length<n)pool.push(...list.filter(c=>!out.slice(-Math.min(list.length-1,3)).includes(c)).map(c=>({c,w:kpWeight(c)})))}return out}
+function kpWords(known){const K=new Set(known);return W.filter(x=>x.ks.length&&x.ks.every(c=>K.has(c))&&!(x.w.match(KAN)||[]).some(c=>!K.has(c)))}
+function kpRound(){
+ const known=kpKnown(),words=kpWords(known),pick=kpPick(known,KP_N),seq=['m','d','r','c','w','m','c','d','r','w'];
+ const Qs=[];pick.forEach((c,i)=>{let t=seq[i%seq.length];const k=KI[c];
+  if(t==='r'&&kRead(k)==='–')t='m';
+  if(t==='w'&&!ST[c])t='d';
+  if(t==='c'){const ws=words.filter(x=>x.ks.includes(c));if(!ws.length)t='m';else{Qs.push({t:'kp',m:'c',c,wid:ws[Math.floor(Math.random()*ws.length)].id});return}}
+  Qs.push({t:'kp',m:t,c})});
+ return Qs;
+}
+function startKPractice(){
+ const known=kpKnown();if(known.length<4){toast('Lerne erst ein paar Kanji in Schritt 1, dann kannst du hier üben.');return}
+ Q=kpRound();qi=0;sess={start:Date.now(),done:0,bonus:true,ok:0,fail:new Set(),practice:false,kp:true,round:1,kpOk:0,kpWrong:[],kpMiss:{}};openLesson();
+}
+function kpFeedback(q,ok,k,extra){
+ if(!ok){sess.kpWrong.push(k.k);sess.kpMiss[k.k]=(sess.kpMiss[k.k]||0)+1;const c=S.srs['k:'+k.k];if(c&&c.d>TD()+1){c.d=TD()+1;save('srs')}
+  if(!q.again)Q.push({...q,again:1,done:0})}else if(!q.again)sess.kpOk++;
+ sess.done++;
+ const v=$('#verd');v.innerHTML=`<div class="ans" style="margin-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="jp" style="font-size:40px;line-height:1">${esc(k.k)}</span><span style="text-align:right"><b>${esc(k.de)}</b><br><span class="jp mute">${esc(kRead(k))}</span></span></div>${extra||''}${ok?'':mnHtml(k)}</div>`;
+ foot(`<div class="mute" style="text-align:center;font-weight:700;color:${ok?'var(--ok)':'var(--shu-t)'}">${ok?'Richtig!':'Nicht ganz. Kommt in dieser Runde nochmal.'}</div><button class="btn" id="nx">Weiter</button>`);
+ $('#nx').onclick=next;v.scrollIntoView({block:'nearest'});
+}
+function kpShow(q){
+ const k=KI[q.c],fc=$('#fc'),known=kpKnown(),others=n=>pick(known.filter(c=>c!==k.k).map(c=>KI[c]),n,[]);
+ const head=t=>`<div class="kind"><span>Kanji üben · Runde ${sess.round}${q.again?' · nochmal':''}</span><span>${t}</span></div>`;
+ foot('');
+ if(q.m==='m'){const o=shuffle([k.de,...pick(known.filter(c=>c!==k.k).map(c=>KI[c].de),3,[k.de])]);
+  fc.innerHTML=head('Bedeutung')+`<div class="face jp">${esc(k.k)}</div><div id="mcHost"></div><div id="verd"></div>`;
+  $('#mcHost').append(mc(o.map(t=>({t})),o.indexOf(k.de),ok=>kpFeedback(q,ok,k)));return}
+ if(q.m==='r'){const rk=kRead(k),o=shuffle([rk,...pick(known.filter(c=>c!==k.k).map(c=>kRead(KI[c])).filter(x=>x!=='–'),3,[rk])]);
+  fc.innerHTML=head('Lesung')+`<div class="face jp">${esc(k.k)}</div><div class="mute" style="text-align:center">${esc(k.de)}</div><div id="mcHost"></div><div id="verd"></div>`;
+  $('#mcHost').append(mc(o.map(t=>({t,jp:1})),o.indexOf(rk),ok=>kpFeedback(q,ok,k)));return}
+ if(q.m==='d'){const o=shuffle([k,...others(3)]);
+  fc.innerHTML=head('Welches Kanji?')+`<div class="prompt">${esc(k.de)}</div><div class="kpc jp" id="kpc">${o.map((x,i)=>`<button data-i="${i}" aria-label="${esc(x.k)}">${esc(x.k)}</button>`).join('')}</div><div id="verd"></div>`;
+  $('#kpc').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||q.done)return;q.done=1;const j=+b.dataset.i,ok=o[j]===k;$('#kpc').querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(o[i]===k)x.classList.add('right');else if(i===j)x.classList.add('wrong')});kpFeedback(q,ok,k)};return}
+ if(q.m==='w'){
+  fc.innerHTML=head('aus dem Kopf schreiben')+`<div class="prompt">${esc(k.de)}</div><div class="mute jp" style="text-align:center">${esc(kRead(k))}</div><div id="padHost"></div><div id="verd"></div>`;
+  foot('<button class="btn ghost" id="giveup">Weiß ich nicht</button>');
+  const fin=r=>{if(q.done)return;q.done=1;const ok=!r.hints&&!r.gave&&r.errors<=2;kpFeedback(q,ok,k,ok&&r.errors?`<p class="mute" style="margin:8px 0 0">Mit ${r.errors} Fehlversuch${r.errors>1?'en':''}.</p>`:'')};
+  pad=makePad($('#padHost'),k.k,'recall',fin);$('#giveup').onclick=()=>{pad.stop();fin({gave:1,hints:1,errors:0})};return}
+ if(q.m==='c'){const x=WI[q.wid],pool=kpWords(known).filter(y=>y.id!==x.id&&y.de!==x.de);
+  const asMeaning=pool.length>=3&&Math.random()<.5;
+  if(asMeaning){const o=shuffle([x,...pick(pool,3,[])]);
+   fc.innerHTML=head('Kombi: Bedeutung')+`<div class="face jp" style="font-size:56px">${esc(x.w)}</div><div id="mcHost"></div><div id="verd"></div>`;
+   $('#mcHost').append(mc(o.map(y=>({t:y.de})),o.indexOf(x),ok=>kpFeedback(q,ok,k,`<p style="margin:10px 0 0"><span class="jp" style="font-size:22px">${esc(x.w)}</span> <span class="jp mute">${esc(x.r)}</span> = ${esc(x.de)} <button class="say" data-say="${esc(x.r||x.w)}" aria-label="Vorlesen">♪</button></p>`)));return}
+  const rs=shuffle([x.r,...pick(pool.map(y=>y.r).filter(r=>r&&r!==x.r),3,[x.r])]);
+  fc.innerHTML=head('Kombi: Lesung')+`<div class="face jp" style="font-size:56px">${esc(x.w)}</div><div class="mute" style="text-align:center">${esc(x.de)}</div><div id="mcHost"></div><div id="verd"></div>`;
+  $('#mcHost').append(mc(rs.map(t=>({t,jp:1})),rs.indexOf(x.r),ok=>{say(x.r||x.w);kpFeedback(q,ok,k,`<p style="margin:10px 0 0"><span class="jp" style="font-size:22px">${esc(x.w)}</span> <span class="jp mute">${esc(x.r)}</span> = ${esc(x.de)}</p>`)}));return}
+}
+function kpEnd(){
+ const min=logSession(),w=[...new Set(sess.kpWrong)];
+ $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">練</div><h2>Runde ${sess.round} geschafft</h2><p class="mute">${sess.kpOk} von ${KP_N} auf Anhieb richtig.${w.length?' Diese kommen in der nächsten Runde öfter dran und bei der nächsten Wiederholung spätestens morgen:':' Stark!'}</p>${w.length?`<div class="kpsum jp">${w.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}`;
+ $('#lBar').style.width='100%';$('#lCount').textContent='';
+ foot('<div class="two"><button class="btn ghost" id="kpDone">Fertig</button><button class="btn" id="kpMore">Noch eine Runde</button></div>');
+ $('#kpDone').onclick=closeLesson;
+ $('#kpMore').onclick=()=>{sess.round++;sess.kpOk=0;sess.kpWrong=[];sess.start=Date.now();Q=kpRound();qi=0;show()};
+}
 function kStage(q,stage){
  const k=KI[q.c],fc=$('#fc'),label=q.t==='kprac'?'Schreiben üben':q.t==='krel'?'Nochmal lernen':'Neues Kanji · Nr. '+(ORDER.indexOf(k)+1);
  if(stage===0){
-  fc.innerHTML=`<div class="kind"><span>${label}</span><span>Schritt 1 von 3: anschauen</span></div>${stageBar(1,3)}<div class="prompt">${esc(k.de)}</div><div id="padHost"></div><div class="padtools"><button class="say" id="replay">Nochmal abspielen</button></div><div class="ans">${kInfo(k)}${exList(k)}${(k.my||[]).length?'<p class="mute" style="margin:10px 0 0">Diese Wörter kennst du schon aus der Vokabelbox. Ab jetzt liest du sie mit Kanji.</p>':''}</div>`;
+  fc.innerHTML=`<div class="kind"><span>${label}</span><span>Schritt 1 von 3: anschauen</span></div>${stageBar(1,3)}<div class="prompt">${esc(k.de)}</div><div id="padHost"></div><div class="padtools"><button class="say" id="replay">Nochmal abspielen</button></div><div class="ans">${kInfo(k)}${mnHtml(k)}${exList(k)}${(k.my||[]).length?'<p class="mute" style="margin:10px 0 0">Diese Wörter kennst du schon aus der Vokabelbox. Ab jetzt liest du sie mit Kanji.</p>':''}</div>`;
   pad=makePad($('#padHost'),k.k,'watch');$('#replay').onclick=()=>pad.play();
   foot('<button class="btn" id="nx">Jetzt nachzeichnen</button>');$('#nx').onclick=()=>kStage(q,1);
   return;
@@ -1120,8 +1208,9 @@ function sQuiz(q){
   $('#spA').scrollIntoView({block:'nearest'})};
 }
 function next(){if(pad){pad.stop();pad=null}qi++;if(qi>=Q.length)finish();else show()}
-function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Math.max(1,Math.round((Date.now()-sess.start)/60000)),t=today(),l={...dayLog(t)};const a=l.a||[];if(!sess.speak)l.rv=(l.rv||0)+sess.done;l.m=(l.m||0)+min;{const lb=sess.speak?'Sprechen':'Lern-App';l.a=a.includes(lb)?a:[...a,lb]}S.log[t]=l;save('log');sess.done=0;sess.start=Date.now();return min}
+function logSession(){if(!sess||!sess.done||sess.practice)return 0;const min=Math.max(1,Math.round((Date.now()-sess.start)/60000)),t=today(),l={...dayLog(t)};const a=l.a||[];if(!sess.speak&&!sess.kp)l.rv=(l.rv||0)+sess.done;if(sess.kp)l.kp=(l.kp||0)+sess.done;l.m=(l.m||0)+min;{const lb=sess.speak?'Sprechen':sess.kp?'Kanji-Übung':'Lern-App';l.a=a.includes(lb)?a:[...a,lb]}S.log[t]=l;save('log');sess.done=0;sess.start=Date.now();return min}
 function finish(){
+ if(sess.kp){kpEnd();return}
  if(sess.practice){closeLesson();toast('Gut geübt');return}
  if(sess.speak){recStop();const min=logSession();if(!sess.bonus)setStep('hr',true);
   $('#fc').innerHTML=`<div class="face jp" style="color:var(--shu-t)">話</div><h2>${sess.bonus?'Bonus geschafft':'Schritt 4 geschafft'}</h2><p class="mute">${sess.done} Sätze laut gesprochen, ca. ${min} Min. Morgen kommen die Wiederholungen wieder.</p>`;
@@ -1134,7 +1223,7 @@ function finish(){
  $('#doneB').onclick=closeLesson;const tl=$('#toLd');if(tl)tl.addEventListener('click',()=>setTimeout(closeLesson,300));
 }
 function closeLesson(){if(pad){pad.stop();pad=null}$('#lesson').classList.add('hide');document.body.style.overflow='';render()}
-$('#lClose').onclick=()=>{const done=sess&&sess.done&&!sess.practice;recStop();logSession();closeLesson();if(done)toast(sess.speak?'Pausiert. Den Rest findest du in Schritt 4.':'Pausiert. Den Rest findest du in Schritt 1.')};
+$('#lClose').onclick=()=>{const done=sess&&sess.done&&!sess.practice&&!sess.kp;recStop();logSession();closeLesson();if(done)toast(sess.speak?'Pausiert. Den Rest findest du in Schritt 4.':'Pausiert. Den Rest findest du in Schritt 1.')};
 
 /* ---------- app links ---------- */
 function setupSheet(k){
@@ -1180,6 +1269,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 /* ---------- kanji view ---------- */
 let kAll=false;
 function renderKanji(){
+ {const n=kpKnown().length;$('#kpInfo').textContent=n>=4?`Nur deine ${n} bekannten Kanji, in Runden zu je ${KP_N} Fragen: Bedeutung, Lesung, Zeichen erkennen, Kombis mit anderen Kanji und aus dem Kopf schreiben. Neue Kanji kommen nur über Schritt 1.`:'Sobald du in Schritt 1 die ersten 4 Kanji gelernt hast, kannst du hier üben.';$('#kpStart').disabled=n<4}
  const I=introduced(),nx=ORDER.find(k=>!I.has(k.k)),list=kAll?ORDER:ORDER.slice(0,Math.max(120,I.size+40));
  $('#kHead').textContent=ORDER.length+' Kanji in deiner Reihenfolge';
  $('#kGrid').innerHTML=list.map(k=>{const c=S.srs['k:'+k.k];const cl=c&&c.i>=21?'g':I.has(k.k)?'l':k===nx?'x':'';return `<button class="${cl}" data-k="${esc(k.k)}" aria-label="${esc(k.k)} ${esc(k.de)}">${esc(k.k)}</button>`}).join('');
@@ -1187,9 +1277,10 @@ function renderKanji(){
  drawWords();
 }
 $('#kMore').onclick=()=>{kAll=true;renderKanji()};
+$('#kpStart').onclick=startKPractice;
 $('#kGrid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=KI[b.dataset.k];const c=S.srs['k:'+k.k];
- openSheet(`<div class="row" style="gap:16px;flex-wrap:nowrap"><div class="bigk jp">${esc(k.k)}</div><div><h2>${esc(k.de)}</h2><div class="mute">Nr. ${ORDER.indexOf(k)+1} · ${c?'nächste Abfrage: '+fmt(fromNum(c.d)):introduced().has(k.k)?'gelernt':'kommt noch'}</div></div></div>${kInfo(k)}${exList(k)}<button class="btn" id="prac" style="margin-top:14px">Schreiben üben</button>`);
- $('#prac').onclick=()=>startPractice(k.k)};
+ openSheet(`<div class="row" style="gap:16px;flex-wrap:nowrap"><div class="bigk jp">${esc(k.k)}</div><div><h2>${esc(k.de)}</h2><div class="mute">Nr. ${ORDER.indexOf(k)+1} · ${c?'nächste Abfrage: '+fmt(fromNum(c.d)):introduced().has(k.k)?'gelernt':'kommt noch'}</div></div></div>${kInfo(k)}${mnHtml(k,true)}${exList(k)}<button class="btn" id="prac" style="margin-top:14px">Schreiben üben</button>`);
+ bindOwnMn(k.k);$('#prac').onclick=()=>startPractice(k.k)};
 function drawWords(){
  const q=($('#wSearch').value||'').trim().toLowerCase(),U=new Set(unlocked().map(x=>x.id)),inT=W.filter(x=>S.srs[x.id]).length;
  $('#wInfo').textContent=`${W.length} Wörter aus deiner Vokabelbox haben Kanji. ${U.size} sind freigeschaltet, ${inT} im Training. Ein Wort wird freigeschaltet, sobald du alle seine Kanji gelernt hast.`;
@@ -1422,8 +1513,8 @@ function rebuildFromScratch(){K=BASE.k.map(x=>({...x}));KI=Object.fromEntries(K.
 (async()=>{
  route();initTts();
  try{
-  const [k,g,w,st,sp]=await Promise.all(['kanji.json','grammar.json','words.json','strokes.json','speak.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})));
-  BASE={k,st};G=g;WB=w;SP=sp.map(([n,tp,de,jp,g])=>({id:'s:'+n,tp,de,jp,g}));
+  const [k,g,w,st,sp,mn]=await Promise.all(['kanji.json','grammar.json','words.json','strokes.json','speak.json','mnem.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})));
+  BASE={k,st};G=g;WB=w;SP=sp.map(([n,tp,de,jp,g])=>({id:'s:'+n,tp,de,jp,g}));MN=mn||{};
   rebuildFromScratch();
   if(!S.onb)onboarding(0);
  }catch(e){setSync('Daten konnten nicht geladen werden. Bitte neu öffnen.');return}
