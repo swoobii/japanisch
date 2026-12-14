@@ -330,7 +330,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-13.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-14.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -371,6 +371,8 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <label class="swrow" for="setTh"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="setTh"></label>
   <label class="chk"><input type="checkbox" id="setF"> Bei Kanji die Lesung in Klammern zeigen (Grammatik)</label>
   <button class="btn" id="setSave">Einstellungen speichern</button>
+  <div class="fld"><label for="setJv">Japanische iPhone-Stimme</label><select id="setJv"></select></div>
+  <div id="jvHint" class="mute" style="font-size:14px;margin-top:6px"></div>
   <button class="btn ghost" id="sndTest" style="margin-top:10px">Ton testen: こんにちは</button>
   <p class="mute" id="sndOut" aria-live="polite" style="margin:8px 0 0"></p>
   <button class="undo" id="showIntro" style="margin-top:6px">Einführung noch einmal zeigen</button>
@@ -1151,15 +1153,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-setup]');i
 let tts,ttsInfo='Claude-Stimme wird geladen';
 function initTts(){tts=null;ttsInfo='iPhone-Stimme';return;try{if(window.claude&&claude.use){claude.use('tts').then(t=>{tts=t||null;ttsInfo=t?'Claude-Stimme bereit':'Claude-Stimme hier nicht verfügbar'}).catch(()=>{tts=null;ttsInfo='Claude-Stimme hier nicht verfügbar'})}else{tts=null;ttsInfo='Claude-Stimme hier nicht verfügbar'}}catch(e){tts=null}}
 let jaVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();jaVoice=v.find(x=>/^ja(-|_|$)/i.test(x.lang)&&/Kyoko|O-ren|Otoya|Hattori/i.test(x.name))||v.find(x=>/^ja(-|_|$)/i.test(x.lang))||null}catch(e){}}
+const vQual=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return /premium/.test(n)?3:/enhanced|erweitert|siri|neural|natural|online|google/.test(n)?2:/kyoko|otoya|o-ren|hattori/.test(n)?1:0};
+const vLabel=v=>{const q=vQual(v);return v.name.replace(/\s*\((Enhanced|Premium|Erweitert)\)/i,'')+(q===3?' · Premium':q===2?' · Erweitert':' · Standard')};
+function jaVoices(){try{return speechSynthesis.getVoices().filter(x=>/^ja(-|_|$)/i.test(x.lang)).sort((a,b)=>vQual(b)-vQual(a))}catch(e){return[]}}
+function pickVoice(){try{const v=jaVoices(),want=S&&S.set&&S.set.jv;jaVoice=(want&&v.find(x=>x.voiceURI===want))||v[0]||null;if(typeof renderVoices==='function')renderVoices()}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
 function speakLocal(t,report){
  const out=report||toast;
  if(!window.speechSynthesis){out('Vorlesen wird hier nicht unterstützt.');return}
- try{if(!jaVoice)pickVoice();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;
-  u.onerror=ev=>out('iPhone-Stimme: Fehler '+(ev.error||''));
+ try{if(!jaVoice)pickVoice();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=jaVoice&&vQual(jaVoice)>=2?.95:.88;
+  u.onerror=ev=>{const e=ev.error||'';if(e==='canceled'||e==='interrupted')return;out('iPhone-Stimme: Fehler '+e)};
   if(report)u.onend=()=>report('iPhone-Stimme hat gesprochen'+(jaVoice?' ('+jaVoice.name+')':'')+'. Nichts gehört? Stummschalter und Lautstärke am iPhone prüfen.');
-  speechSynthesis.cancel();speechSynthesis.speak(u);
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),80)}else speechSynthesis.speak(u);
   if(!jaVoice&&speechSynthesis.getVoices().length)out('Keine japanische Stimme gefunden. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Japanisch.');
  }catch(er){out('Vorlesen fehlgeschlagen.')}
 }
@@ -1376,9 +1381,15 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
 function applyTheme(){const t=S.set&&S.set.theme==='light'?'light':'dark';document.documentElement.dataset.theme=t;const m=document.getElementById('mTheme');if(m)m.content=t==='light'?'#f4f5fa':'#0b0d14'}
 $('#setTh').onchange=e=>{S.set.theme=e.target.checked?'light':'dark';applyTheme();save('meta');toast(e.target.checked?'Helles Design an':'Dunkles Design an')};
-function renderSettings(){renderBk();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+function renderSettings(){renderBk();renderVoices();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
 $('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,spPerDay:Math.min(10,Math.max(0,Math.round(+$('#setSp').value)||0)),furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
+function renderVoices(){const sel=$('#setJv');if(!sel)return;const v=jaVoices();
+ sel.innerHTML=v.length?`<option value="">Automatisch (beste verfügbare)</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}">${esc(vLabel(x))}</option>`).join(''):'<option value="">Keine japanische Stimme gefunden</option>';
+ sel.value=(S.set.jv&&v.some(x=>x.voiceURI===S.set.jv))?S.set.jv:'';
+ const best=v.length?vQual(v[0]):-1,h=$('#jvHint');
+ h.innerHTML=best>=3?'Premium-Stimme aktiv. Klingt natürlich.':`<b>Für eine natürliche Stimme</b> (statt Roboterklang) einmalig eine Premium-Stimme laden: iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Japanisch › „Kyoko“ oder „Otoya“ → Version <b>Premium</b> laden (ca. 200–400 MB, WLAN). Danach diese App einmal ganz schließen und neu öffnen, dann erscheint sie hier.`}
+$('#setJv').onchange=e=>{S.set.jv=e.target.value;save('meta');pickVoice();say('こんにちは。よろしくお願いします。')};
 $('#sndTest').onclick=()=>{const o=$('#sndOut');o.textContent=ttsInfo+' · spreche …';say('こんにちは、にほんご',m=>{o.textContent=m})};
 
 /* ---------- onboarding ---------- */
