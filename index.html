@@ -346,7 +346,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.8. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.9. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -361,6 +361,11 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <h3 style="margin-top:16px">Letzte 18 Wochen</h3>
   <div class="heat" id="heat" style="margin-top:8px" aria-label="Lernminuten pro Tag"></div>
   <p class="mute" style="margin:8px 0 0">Hell = 1–14 Min., mittel = 15–29 Min., kräftig = 30 Min. und mehr.</p>
+ </section>
+ <section class="card" id="p-rec">
+  <h2>Meine Aufnahmen</h2>
+  <p class="mute" id="recSum" style="margin:4px 0 0"></p>
+  <button class="btn ghost" id="recOpen" style="margin-top:12px">Aufnahmen anhören</button>
  </section>
  <section class="card" id="p-log">
   <h2>Tagebuch</h2>
@@ -618,6 +623,18 @@ header[data-v]:not([data-v="profil"]) #sync{display:none}
 .kanasheet .bigk{font-size:72px}
 
 
+
+
+.recg{padding:14px 0;border-top:1px solid var(--line)}
+.recjp{font-size:19px;line-height:1.5}
+.recorig{margin-top:10px;min-height:44px}
+.recl{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.recl li{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:4px 6px 4px 4px}
+.recl li span{flex:1;font-size:14px}
+.recplay{width:44px;height:44px;border-radius:12px;border:0;background:var(--ai);color:#fff;font-size:16px;padding:0;display:grid;place-items:center}
+.recdel{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
+.recdel.sure{border-color:var(--shu);color:var(--shu-t);font-weight:700}
+.recok{margin:8px 0 0;font-size:14px}
 .linkbtn{background:none;border:0;padding:0;color:var(--ok);text-decoration:underline;font:inherit;min-height:auto;cursor:pointer}
 .kibar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:8px}
 .kibar-in{height:100%;width:0;background:var(--ai);transition:width .3s}
@@ -1309,24 +1326,57 @@ function wQuiz(q){
 let rec=null;
 const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 function recStop(){if(rec&&rec.mr&&rec.mr.state==='recording')rec.mr.stop();if(rec&&rec.stream)rec.stream.getTracks().forEach(t=>t.stop())}
-function recUI(host){
+function recUI(host,x){
  if(!canRec()){host.innerHTML='';return}
- let url=null;
+ let url=null,saved=false;
  const draw=state=>{host.innerHTML=state==='rec'?'<button class="btn ghost" id="recB">■ Aufnahme stoppen</button>':url?'<div class="two"><button class="btn ghost" id="recB">● Neu aufnehmen</button><button class="btn ghost" id="recP">▶ Anhören</button></div>':'<button class="btn ghost" id="recB">● Mich aufnehmen (freiwillig)</button>';
+  if(saved&&state!=='rec')host.insertAdjacentHTML('beforeend','<p class="mute recok">✓ Gespeichert unter Profil › Meine Aufnahmen</p>');
   $('#recB').onclick=async()=>{if(state==='rec'){recStop();return}
    try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream),ch=[];rec={mr,stream};
-    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}));rec=null;draw('idle')};
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);const bl=new Blob(ch,{type:mr.mimeType||'audio/mp4'});url=URL.createObjectURL(bl);rec=null;recSave(x,bl).then(()=>{saved=true;draw('idle')}).catch(()=>{toast('Aufnahme konnte nicht gespeichert werden');draw('idle')});draw('idle')};
     mr.start();draw('rec')}catch(e){toast('Mikrofon nicht erlaubt. Du kannst auch ohne Aufnahme üben.');host.innerHTML=''}};
   const p=$('#recP');if(p)p.onclick=()=>{try{new Audio(url).play()}catch(e){}}};
  draw('idle');
 }
+/* ---------- Meine Aufnahmen (IndexedDB, nur auf dem Gerät) ---------- */
+const REC_MAX=10;let recDbP=null;
+function recDb(){if(!recDbP)recDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('jp-rec',1);q.onupgradeneeded=()=>{const st=q.result.createObjectStore('r',{keyPath:'k',autoIncrement:true});st.createIndex('sid','sid')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});return recDbP}
+const recTx=(mode,fn)=>recDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('r',mode),st=tx.objectStore('r');let out;Promise.resolve(fn(st)).then(v=>out=v);tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error)}));
+const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function recSave(x,blob){
+ if(!x||!blob||!blob.size)return;
+ await recTx('readwrite',async st=>{await reqP(st.add({sid:x.id,jp:x.jp,de:x.de,tp:x.tp,t:Date.now(),type:blob.type,blob}));
+  const old=(await reqP(st.index('sid').getAll(x.id))).sort((a,b)=>b.t-a.t).slice(REC_MAX);for(const o of old)st.delete(o.k)});
+ recCount();
+}
+const recAll=()=>recTx('readonly',st=>reqP(st.getAll())).catch(()=>[]);
+const recDel=k=>recTx('readwrite',st=>{st.delete(k)});
+async function recCount(){const el=$('#recSum');if(!el)return;const a=await recAll();const ns=new Set(a.map(r=>r.sid)).size;el.textContent=a.length?`${a.length} Aufnahme${a.length>1?'n':''} zu ${ns} Satz${ns>1?'en':''}. Pro Satz bleiben die letzten ${REC_MAX}.`:'Noch keine Aufnahmen. Sie entstehen in Schritt 4 (Sprechen), wenn du „Mich aufnehmen“ nutzt.';$('#recOpen').disabled=!a.length}
+const fmtDT=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+let recUrls=[],recAudio=null;
+async function openRecs(){
+ const a=(await recAll()).sort((x,y)=>y.t-x.t),groups=new Map();
+ for(const r of a){if(!groups.has(r.sid))groups.set(r.sid,[]);groups.get(r.sid).push(r)}
+ recUrls.forEach(u=>URL.revokeObjectURL(u));recUrls=[];
+ const html=[...groups.values()].map(list=>{const f=list[0];return `<div class="recg"><div class="jp recjp">${rb(f.jp)}</div><div class="mute">${esc(f.de)}</div>
+  <button type="button" class="btn ghost recorig" data-say="${esc(plain(f.jp))}">▶ Original anhören</button>
+  <ul class="recl">${list.map(r=>`<li><button type="button" class="recplay" data-rk="${r.k}" aria-label="Aufnahme vom ${esc(fmtDT(r.t))} abspielen">▶</button><span>${esc(fmtDT(r.t))}</span><button type="button" class="recdel" data-rd="${r.k}" aria-label="Aufnahme vom ${esc(fmtDT(r.t))} löschen">Löschen</button></li>`).join('')}</ul></div>`}).join('');
+ openSheet(`<h2>Meine Aufnahmen</h2><p class="mute">Deine Sätze aus Schritt 4 mit deinen Aufnahmen, neueste zuerst. Hör dich im Vergleich zum Original. Die Aufnahmen bleiben nur auf diesem iPhone und sind nicht in der Sicherung enthalten.</p>${html||'<p>Noch keine Aufnahmen.</p>'}`);
+ const byK=new Map(a.map(r=>[r.k,r]));
+ $('#sheetHost').onclick=async e=>{
+  const p=e.target.closest('[data-rk]');if(p){const r=byK.get(+p.dataset.rk);if(!r)return;try{recAudio&&recAudio.pause()}catch(_){}const u=URL.createObjectURL(r.blob);recUrls.push(u);recAudio=new Audio(u);recAudio.play().catch(()=>toast('Abspielen nicht möglich'));return}
+  const d=e.target.closest('[data-rd]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Wirklich?';d.classList.add('sure');setTimeout(()=>{if(document.body.contains(d)){d.dataset.sure='';d.textContent='Löschen';d.classList.remove('sure')}},3000);return}
+   await recDel(+d.dataset.rd);const li=d.closest('li'),g=d.closest('.recg');li.remove();if(!g.querySelector('li'))g.remove();recCount();toast('Aufnahme gelöscht')}
+ };
+}
+window.__rec={save:recSave,all:recAll,sp:()=>SP};
 const reg=x=>x.tp==='Freunde'?'locker, unter Freunden':x.tp==='Reise'&&/少々/.test(x.jp)?'hörst du vom Personal':'höflich';
 const spHint=x=>{const g=x.g&&G.find(y=>y.id===x.g);return g?`<div class="mute" style="margin-top:8px;font-size:14px">Grammatik: <span class="jp">${rb(g.t)}</span></div>`:''};
 function spAnswer(x){return `<div class="ans"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px"><span class="jp" style="font-size:22px;line-height:1.5">${rb(x.jp)}</span><button class="say" data-say="${esc(plain(x.jp))}" aria-label="Nochmal anhören">♪</button></div>${spHint(x)}</div>`}
 function sIntro(q){
  const x=SPI(q.id);let n=0;
  $('#fc').innerHTML=`<div class="kind"><span>Neuer Satz · ${esc(x.tp)} · ${reg(x)}</span></div><div class="prompt" style="margin-top:14px">${esc(x.de)}</div>${spAnswer(x)}<p class="mute" style="margin:14px 0 0">Hör zu und sprich den Satz <b>dreimal laut</b> nach. Achte auf Rhythmus und Melodie, nicht nur auf die Wörter.</p><div id="recHost" style="margin-top:12px"></div>`;
- recUI($('#recHost'));say(plain(x.jp));
+ recUI($('#recHost'),x);say(plain(x.jp));
  const upd=()=>{foot((n===0?'<button class="btn ghost" id="known">Kann ich schon, nächster Satz</button>':'')+(n<3?`<button class="btn" id="nx">Nachgesprochen (${n}/3)</button>`:'<button class="btn" id="nx">Weiter</button>'));$('#nx').onclick=()=>{if(n<3){n++;if(n<3)say(plain(x.jp));upd()}else{recStop();sess.done++;sess.spIds.add(q.id);next()}};const kb=$('#known');if(kb)kb.onclick=()=>spKnown(q)};upd();
 }
 function spKnown(q){
@@ -1339,7 +1389,7 @@ function spKnown(q){
 function sQuiz(q){
  const x=SPI(q.id);
  $('#fc').innerHTML=`<div class="kind"><span>Sprechen · ${esc(x.tp)} · ${reg(x)}${q.neu?' · erste Abfrage':''}${q.again?' · nochmal':''}</span></div><div class="prompt" style="margin-top:14px">${esc(x.de)}</div><p class="mute" style="margin:10px 0 0">Sag den Satz <b>laut</b> auf Japanisch, bevor du aufdeckst.</p><div id="recHost" style="margin-top:12px"></div><div id="spA"></div>`;
- recUI($('#recHost'));
+ recUI($('#recHost'),x);
  foot('<button class="btn" id="nx">Lösung zeigen</button>');
  $('#nx').onclick=()=>{recStop();$('#spA').innerHTML=spAnswer(x)+'<p class="mute" style="margin:10px 0 0">Sprich die Lösung einmal nach. Eine andere natürliche Formulierung zählt auch als richtig.</p>';say(plain(x.jp));
   foot('<div class="mute" style="text-align:center;font-size:14px">Wie lief es?</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn ghost" data-sg="0">Nicht gewusst</button><button class="btn ghost" data-sg="1">Mit Fehlern</button><button class="btn" data-sg="2">Richtig</button></div>');
@@ -1429,11 +1479,12 @@ function kiLoad(){
 async function kiSpeak(text){
  const c=kiCtx();if(!c)throw new Error('kein Audio');
  if(/^[\u3041-\u3096ー]{1,4}$/.test(text))text=text.replace(/[\u3041-\u3096]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
+ if(/^[\u30a1-\u30faー]{1,3}$/.test(text))text=text+'、'+text+'。';
  const key=kiModel+'|'+text;let buf=kiCache.get(key);
- if(!buf){const r=await ki.synthesize(text,{language:'ja',lengthScale:1.08});const sm=Float32Array.from(r.samples);let pk=0;for(let j=0;j<sm.length;j++){const v=Math.abs(sm[j]);if(v>pk)pk=v}const gn=pk>0?Math.min(4,.89/pk):1;if(gn>1.05)for(let j=0;j<sm.length;j++)sm[j]*=gn;buf=c.createBuffer(1,sm.length,r.sampleRate);buf.copyToChannel(sm,0);kiCache.set(key,buf);if(kiCache.size>60)kiCache.delete(kiCache.keys().next().value)}
+ if(!buf){const r=await ki.synthesize(text,{language:'ja',lengthScale:kiModel==='tsukuyomi'?1.0:1.08});const sm=Float32Array.from(r.samples);let pk=0;for(let j=0;j<sm.length;j++){const v=Math.abs(sm[j]);if(v>pk)pk=v}const gn=pk>0?Math.min(4,.89/pk):1;if(gn>1.05)for(let j=0;j<sm.length;j++)sm[j]*=gn;buf=c.createBuffer(1,sm.length,r.sampleRate);buf.copyToChannel(sm,0);kiCache.set(key,buf);if(kiCache.size>60)kiCache.delete(kiCache.keys().next().value)}
  if(c.state!=='running')await c.resume();
  try{kiSrc&&kiSrc.stop()}catch(_){}try{speechSynthesis.cancel()}catch(_){}
- const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);kiSrc=src;
+ const src=c.createBufferSource();src.buffer=buf;if(kiModel==='tsukuyomi')src.playbackRate.value=.9;src.connect(c.destination);kiSrc=src;
  return new Promise(res=>{src.onended=res;src.start()});
 }
 function kiTry(text,fallback,report){
@@ -1705,7 +1756,8 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
 function applyTheme(){const t=S.set&&S.set.theme==='light'?'light':'dark';document.documentElement.dataset.theme=t;const m=document.getElementById('mTheme');if(m)m.content=t==='light'?'#F4EEE3':'#261D17'}
 $('#setTh').onchange=e=>{S.set.theme=e.target.checked?'light':'dark';applyTheme();save('meta');toast(e.target.checked?'Helles Design an':'Dunkles Design an')};
-function renderSettings(){renderBk();renderVoices();$('#setKi').value=kiM();kiInfo();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+$('#recOpen').onclick=()=>openRecs();
+function renderSettings(){renderBk();recCount();renderVoices();$('#setKi').value=kiM();kiInfo();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
 $('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,spPerDay:Math.min(10,Math.max(0,Math.round(+$('#setSp').value)||0)),furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
 function renderVoices(){const sel=$('#setJv');if(!sel)return;const v=jaVoices();
