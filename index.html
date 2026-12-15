@@ -346,7 +346,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.10. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.11. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -1080,9 +1080,9 @@ function makePad(host,ch,mode,onDone){
   const tx=document.createElementNS(NS,'text');tx.setAttribute('x',s[0]);tx.setAttribute('y',s[1]+2.1);tx.textContent=i+1;h.appendChild(tx);
  }
  function accept(o,u,forced){const p=mk(strokes[i],G_('done'));const so=mode==='recall'?curOff():null;if(so)p.setAttribute('transform',`translate(${so[0].toFixed(1)} ${so[1].toFixed(1)})`);
-  if(!reduced){const f=mk(strokes[i],G_('flash'));if(so)f.setAttribute('transform',p.getAttribute('transform'));f.classList.add(forced?'fbad':'fgood');setTimeout(()=>f.remove(),650);const L=probes[i].getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .22s ease-out';p.style.strokeDashoffset=0}
+  if(!reduced){const f=mk(strokes[i],G_('flash'));if(so)f.setAttribute('transform',p.getAttribute('transform'));f.classList.add(forced?'fbad':'fgood');setTimeout(()=>f.remove(),650);const L=probes[i].getTotalLength();dashSet(p,L,0);p.getBoundingClientRect();p.style.transition='stroke-dashoffset .22s ease-out';dashSet(p,L,1)}
   i++;miss=0;if(i>=N){finished=true;G_('hint').innerHTML='';if(mode==='recall'||mode==='fade'){const st=box.querySelector('.stamp'),g=hints?['可','Geschafft']:errors?['良','Gut']:['優','Perfekt'];st.innerHTML=`<b class="jp">${g[0]}</b><span>${g[1]}</span>`;st.className='stamp on '+(hints?'s3':errors?'s2':'s1')}say(mode==='recall'?(errors||hints?'Fertig, mit '+(hints?hints+' Hilfe'+(hints>1?'n':''):errors+' Fehlversuch'+(errors>1?'en':'')):'Perfekt aus dem Kopf!'):mode==='fade'?(errors?'Geschafft, mit '+errors+' Fehlversuch'+(errors>1?'en':'')+'.':'Sauber! Ohne Fehler.'):'Fertig nachgezeichnet!','ok');onDone&&onDone({errors,hints})}else{showHint();say(mode==='trace'||mode==='fade'?'Strich '+(i+1)+' von '+N:'Strich '+(i+1)+' von '+N+' – aus dem Kopf')}}
- function demo(){if(reduced||i>=N)return;const h=G_('hint');const d=mk(strokes[i],h);d.classList.add('demo');const o=mode==='recall'?curOff():null;if(o)d.setAttribute('transform',`translate(${o[0].toFixed(1)} ${o[1].toFixed(1)})`);const L=probes[i].getTotalLength();d.style.strokeDasharray=L;d.style.strokeDashoffset=L;d.getBoundingClientRect();d.style.transition='stroke-dashoffset .7s ease-in-out';d.style.strokeDashoffset=0;setTimeout(()=>d.remove(),1300)}
+ function demo(){if(reduced||i>=N)return;const h=G_('hint');const d=mk(strokes[i],h);d.classList.add('demo');const o=mode==='recall'?curOff():null;if(o)d.setAttribute('transform',`translate(${o[0].toFixed(1)} ${o[1].toFixed(1)})`);const L=probes[i].getTotalLength();dashSet(d,L,0);d.getBoundingClientRect();d.style.transition='stroke-dashoffset .7s ease-in-out';dashSet(d,L,1);setTimeout(()=>d.remove(),1300)}
  function reject(kind){
   errors++;miss++;box.classList.add('bad');try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}setTimeout(()=>{box.classList.remove('bad');if(!pts)ink.setAttribute('points','')},350);
   if((mode==='recall'||mode==='fade')&&miss===2){hints++;say('Hilfe: So verläuft Strich '+(i+1)+'.','no')}
@@ -1099,14 +1099,15 @@ function makePad(host,ch,mode,onDone){
   const up=e=>{if(!pts)return;const u=pts;pts=null;if(u.length<2&&exps[i].L>=14){ink.setAttribute('points','');return}const r=matchStroke(u,exps,i,curOff(),mode==='recall'&&!offs.length);if(r==='ok'){const cu=cen(resample(u,24).pts),ce=cen(exps[i].pts);const o=[cu[0]-ce[0],cu[1]-ce[1]];offs.push(o);ink.setAttribute('points','');accept(o,u)}else reject(r)};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{pts=null;ink.setAttribute('points','')});
  }
+ const dashSet=(p,L,f)=>{p.style.strokeDasharray=L+' '+(L+40);p.style.strokeDashoffset=(L+10)*(1-Math.max(0,Math.min(1,f)))};
  function play(){
   cancelAnimationFrame(anim);G_('done').innerHTML='';G_('nums').innerHTML='';
   const paths=strokes.map(d=>mk(d,G_('done'))),lens=probes.map(p=>p.getTotalLength());
-  paths.forEach((p,j)=>{p.style.strokeDasharray=lens[j];p.style.strokeDashoffset=lens[j]});
+  paths.forEach((p,j)=>dashSet(p,lens[j],0));
   const durs=lens.map(L=>reduced?1:Math.max(280,Math.min(800,L*9)));let j=0,t0=performance.now();
   const num=k=>{const s=exps[k].pts[0],tx=document.createElementNS(NS,'text');tx.setAttribute('x',Math.max(4,s[0]-4));tx.setAttribute('y',Math.max(6,s[1]-3));tx.textContent=k+1;G_('nums').appendChild(tx)};
   if(N)num(0);
-  const step=now=>{if(j>=N){say('Tippe auf „Nochmal“ oder geh weiter.');return}const f=Math.min(1,(now-t0)/durs[j]);paths[j].style.strokeDashoffset=lens[j]*(1-f);if(f>=1){j++;t0=now+(reduced?250:180);if(j<N)num(j)}anim=requestAnimationFrame(step)};
+  const step=now=>{if(j>=N){say('Tippe auf „Nochmal“ oder geh weiter.');return}const f=Math.max(0,Math.min(1,(now-t0)/durs[j]));dashSet(paths[j],lens[j],f);if(f>=1){j++;t0=now+(reduced?250:180);if(j<N)num(j)}anim=requestAnimationFrame(step)};
   say('Schau zu: '+N+' Strich'+(N>1?'e':'')+' in dieser Reihenfolge.');anim=requestAnimationFrame(step);
  }
  drawGuide();

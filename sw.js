@@ -1,4 +1,4 @@
-const VERSION='2026-12-15.10';
+const VERSION='2026-12-15.11';
 const CACHE='japanisch-'+VERSION, FONTS='japanisch-fonts', KIC='japanisch-ki';
 const CORE=['./','index.html','manifest.webmanifest','kanji.json','strokes.json','kana.json','piper.bundle.js','grammar.json','speak.json','mnem.json','words.json','kmap.json','kx.json','xlsx.full.min.js','icon-180.png','icon-192.png','icon-512.png','icon-512-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
