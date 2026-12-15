@@ -43,6 +43,7 @@ a{color:inherit}
 .fld input,.fld textarea,.fld select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;min-height:44px;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script type="importmap">{"imports":{"piper-plus":"https://unpkg.com/piper-plus@0.9.1/src/index.js","@piper-plus/g2p":"https://cdn.jsdelivr.net/npm/@piper-plus/g2p@0.5.0/src/index.js","onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.mjs"}}</script>
 </head>
 <body>
 
@@ -346,7 +347,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.3. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.4. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -387,6 +388,9 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
   <label class="swrow" for="setTh"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="setTh"></label>
   <label class="chk"><input type="checkbox" id="setF"> Bei Kanji die Lesung in Klammern zeigen (Grammatik)</label>
   <button class="btn" id="setSave">Einstellungen speichern</button>
+  <div class="fld"><label for="setKi">KI-Stimme (läuft direkt auf dem Gerät, kostenlos)</label><select id="setKi"><option value="">Aus: iPhone-Stimme nutzen</option><option value="css10">Ruhige Sprecherin (CSS10)</option><option value="tsukuyomi">Helle Stimme (つくよみちゃん)</option></select></div>
+  <div class="kibar hide" id="kiBarW"><div class="kibar-in" id="kiBar"></div></div>
+  <div id="kiInfo" class="mute" style="font-size:14px;margin-top:6px" aria-live="polite"></div>
   <div class="fld"><label for="setJv">Japanische iPhone-Stimme</label><select id="setJv"></select></div>
   <div id="jvHint" class="mute" style="font-size:14px;margin-top:6px"></div>
   <button class="btn ghost" id="sndTest" style="margin-top:10px">Ton testen: こんにちは</button>
@@ -615,6 +619,10 @@ header[data-v]:not([data-v="profil"]) #sync{display:none}
 .kng button .kc{font-size:24px;line-height:1.15}.kng button small{font-size:11px;color:var(--mute);font-family:Inter,system-ui,sans-serif}
 .kng .gap{min-height:56px}
 .kanasheet .bigk{font-size:72px}
+
+.kibar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:8px}
+.kibar-in{height:100%;width:0;background:var(--ai);transition:width .3s}
+#kiInfo a{color:var(--ok)}
 
 .sxwrap{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end}
 .sheetclose{width:44px;height:44px;margin:-20px -6px 0 0;border-radius:50%;border:1px solid var(--glass-b);background:var(--card2);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgb(0 0 0/.18)}
@@ -1383,6 +1391,7 @@ const vQual=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return /premium/.t
 const vLabel=v=>{const q=vQual(v);return v.name.replace(/\s*\((Enhanced|Premium|Erweitert)\)/i,'')+(q===3?' · Premium':q===2?' · Erweitert':' · Standard')};
 function jaVoices(){try{return speechSynthesis.getVoices().filter(x=>/^ja(-|_|$)/i.test(x.lang)).sort((a,b)=>vQual(b)-vQual(a))}catch(e){return[]}}
 function pickVoice(){try{const v=jaVoices(),want=S&&S.set&&S.set.jv;jaVoice=(want&&v.find(x=>x.voiceURI===want))||v[0]||null;if(typeof renderVoices==='function')renderVoices()}catch(e){}}
+setTimeout(()=>{try{if(S.set.ki)kiLoad().catch(()=>{})}catch(_){}},2500);
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
 function speakLocal(t,report){
  const out=report||toast;
@@ -1394,14 +1403,53 @@ function speakLocal(t,report){
   if(!jaVoice&&speechSynthesis.getVoices().length)out('Keine japanische Stimme gefunden. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Japanisch.');
  }catch(er){out('Vorlesen fehlgeschlagen.')}
 }
+/* ---------- KI-Stimme (Piper Plus, on-device) ---------- */
+const KI_NAMES={css10:'Ruhige Sprecherin (CSS10)',tsukuyomi:'Helle Stimme (つくよみちゃん)'};
+const KI_CREDIT={css10:'Stimme: CSS10 Japanisch (gemeinfrei), erzeugt mit Piper Plus (MIT).',tsukuyomi:'Stimme: <b>Piper Plus:つくよみちゃん</b> · <a href="https://huggingface.co/ayousanz/piper-plus-tsukuyomi-chan" target="_blank" rel="noopener">Nutzungsbedingungen</a>'};
+let ki=null,kiModel='',kiLoading=null,kiState='',kiErr='',actx=null,kiSrc=null;const kiCache=new Map();
+function kiCtx(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C()}return actx}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{const c=kiCtx();if(c&&c.state!=='running')c.resume().catch(()=>{})},{passive:true}));
+function kiInfo(){const el=$('#kiInfo');if(!el)return;const m=S.set.ki;
+ if(!m){el.innerHTML='Neuronale japanische Stimme, deutlich natürlicher als die Standard-Stimme. Einmaliger Download ca. 80 MB (WLAN), danach auch offline.';return}
+ el.innerHTML=(kiState==='ready'?'✓ Bereit: '+esc(KI_NAMES[m])+'. ':kiState==='load'?'Wird geladen … beim ersten Mal ca. 80 MB, bitte die App offen lassen. ':kiState==='err'?'Konnte nicht geladen werden ('+esc(kiErr)+'). Bis dahin spricht die iPhone-Stimme. ':'Wird beim nächsten Vorlesen geladen. ')+'<br>'+KI_CREDIT[m]}
+function kiProg(p){const w=$('#kiBarW'),b=$('#kiBar');if(!w)return;w.classList.toggle('hide',p==null);if(p!=null)b.style.width=Math.round(p*100)+'%'}
+function kiLoad(){
+ const m=S.set.ki;if(!m)return Promise.reject(new Error('aus'));
+ if(ki&&kiModel===m)return Promise.resolve(ki);
+ if(kiLoading&&kiLoading.m===m)return kiLoading.p;
+ if(ki&&kiModel!==m){try{ki.dispose()}catch(_){}ki=null;kiCache.clear()}
+ kiState='load';kiInfo();kiProg(0);
+ const p=(async()=>{
+  const [{PiperPlus},ort]=await Promise.all([import('piper-plus'),import('onnxruntime-web')]);
+  const t=await PiperPlus.initialize({model:m,ort,showModelNotice:false,onProgress:x=>{if(x&&typeof x.progress==='number')kiProg(Math.min(.99,x.progress))}});
+  if(S.set.ki!==m){try{t.dispose()}catch(_){}throw new Error('gewechselt')}
+  ki=t;kiModel=m;kiState='ready';kiErr='';kiProg(null);kiInfo();return t;
+ })().catch(e=>{if(S.set.ki===m){kiState='err';kiErr=(e&&(e.code||e.message)||'Fehler').toString().slice(0,80);kiProg(null);kiInfo()}kiLoading=null;throw e});
+ kiLoading={m,p};return p;
+}
+async function kiSpeak(text){
+ const c=kiCtx();if(!c)throw new Error('kein Audio');
+ const key=kiModel+'|'+text;let buf=kiCache.get(key);
+ if(!buf){const r=await ki.synthesize(text,{language:'ja',lengthScale:1.08});const sm=r.samples;buf=c.createBuffer(1,sm.length,r.sampleRate);buf.copyToChannel(sm instanceof Float32Array?sm:Float32Array.from(sm),0);kiCache.set(key,buf);if(kiCache.size>60)kiCache.delete(kiCache.keys().next().value)}
+ if(c.state!=='running')await c.resume();
+ try{kiSrc&&kiSrc.stop()}catch(_){}try{speechSynthesis.cancel()}catch(_){}
+ const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);kiSrc=src;
+ return new Promise(res=>{src.onended=res;src.start()});
+}
+function kiTry(text,fallback,report){
+ if(!S.set.ki)return false;
+ if(ki&&kiModel===S.set.ki){kiSpeak(text).then(()=>report&&report('KI-Stimme hat gesprochen. Nichts gehört? Stummschalter und Lautstärke prüfen.')).catch(()=>fallback());return true}
+ kiLoad().catch(()=>{});return false;
+}
 function say(text,report){
+ if(kiTry(text,()=>speakLocal(text,report),report))return;
  if((S.set.voice||'auto')==='auto'&&tts){
   tts.speak(text,{language:'ja'}).then(()=>report&&report('Claude-Stimme hat gesprochen. Nichts gehört? Stummschalter und Lautstärke prüfen.')).catch(er=>{const c=er&&er.code||'unbekannt';if(c==='not_granted')tts=null;if(c==='viewer_stopped')return;(report||toast)('Claude-Stimme meldet „'+c+'“, versuche iPhone-Stimme.');speakLocal(text,report)});
   return;
  }
  speakLocal(text,report);
 }
-const sayQuiet=t=>{if(!t)return;try{if((S.set.voice||'auto')==='auto'&&tts){tts.speak(t,{language:'ja'}).catch(()=>speakLocal(t,()=>{}));return}speakLocal(t,()=>{})}catch(_){}};
+const sayQuiet=t=>{if(!t)return;try{if(kiTry(t,()=>speakLocal(t,()=>{})))return;if((S.set.voice||'auto')==='auto'&&tts){tts.speak(t,{language:'ja'}).catch(()=>speakLocal(t,()=>{}));return}speakLocal(t,()=>{})}catch(_){}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;say(b.dataset.say)});
 
 /* ---------- kanji view ---------- */
@@ -1658,7 +1706,7 @@ $('#vacSave').onclick=()=>{const f=$('#vacF').value,to=$('#vacT').value,ok=x=>/^
  S.pause.vac={from:f,to:to||''};$('#vacT').value='';applyPauses();save('meta');render();toast(f<=today()?'Urlaubsmodus ist an':'Urlaub eingetragen')};
 function applyTheme(){const t=S.set&&S.set.theme==='light'?'light':'dark';document.documentElement.dataset.theme=t;const m=document.getElementById('mTheme');if(m)m.content=t==='light'?'#F4EEE3':'#261D17'}
 $('#setTh').onchange=e=>{S.set.theme=e.target.checked?'light':'dark';applyTheme();save('meta');toast(e.target.checked?'Helles Design an':'Dunkles Design an')};
-function renderSettings(){renderBk();renderVoices();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
+function renderSettings(){renderBk();renderVoices();$('#setKi').value=S.set.ki||'';kiInfo();applyTheme();$('#setTh').checked=S.set.theme==='light';$('#setF').checked=S.set.furi!==0;const L=S.set.links||{};$('#setV').value='device';$('#setLd').value=L.ld||'';$('#setVb').value=L.vb||'';$('#setK').value=S.set.perDay;$('#setSp').value=S.set.spPerDay??3;$('#setW').value=S.set.wordsPerDay;$('#setS').value=S.set.start}
 $('#setSave').onclick=()=>{const k=Math.min(15,Math.max(1,Math.round(+$('#setK').value)||5)),w=Math.min(30,Math.max(0,Math.round(+$('#setW').value)||0)),s=/^\d{4}-\d{2}-\d{2}$/.test($('#setS').value)?$('#setS').value:S.set.start;S.set={...S.set,perDay:k,wordsPerDay:w,start:s,voice:$('#setV').value,spPerDay:Math.min(10,Math.max(0,Math.round(+$('#setSp').value)||0)),furi:$('#setF').checked?1:0,links:{...($('#setLd').value?{ld:$('#setLd').value}:{}),...($('#setVb').value?{vb:$('#setVb').value}:{})}};viewWeek=null;save('meta');render();toast('Einstellungen gespeichert')};
 
 function renderVoices(){const sel=$('#setJv');if(!sel)return;const v=jaVoices();
@@ -1666,6 +1714,7 @@ function renderVoices(){const sel=$('#setJv');if(!sel)return;const v=jaVoices();
  sel.value=(S.set.jv&&v.some(x=>x.voiceURI===S.set.jv))?S.set.jv:'';
  const best=v.length?vQual(v[0]):-1,h=$('#jvHint');
  h.innerHTML=best>=3?'Premium-Stimme aktiv. Klingt natürlich.':`<b>Für eine natürliche Stimme</b> (statt Roboterklang) einmalig eine Premium-Stimme laden: iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Japanisch › „Kyoko“ oder „Otoya“ → Version <b>Premium</b> laden (ca. 200–400 MB, WLAN). Danach diese App einmal ganz schließen und neu öffnen, dann erscheint sie hier.`}
+$('#setKi').onchange=e=>{S.set.ki=e.target.value;save('meta');kiInfo();if(S.set.ki)kiLoad().then(()=>say('こんにちは。今日も一緒に頑張りましょう。')).catch(()=>{});else{kiState='';kiProg(null)}};
 $('#setJv').onchange=e=>{S.set.jv=e.target.value;save('meta');pickVoice();say('こんにちは。よろしくお願いします。')};
 $('#sndTest').onclick=()=>{const o=$('#sndOut');o.textContent=ttsInfo+' · spreche …';say('こんにちは、にほんご',m=>{o.textContent=m})};
 
