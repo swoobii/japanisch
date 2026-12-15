@@ -616,6 +616,13 @@ header[data-v]:not([data-v="profil"]) #sync{display:none}
 .kng .gap{min-height:56px}
 .kanasheet .bigk{font-size:72px}
 
+.sxwrap{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end}
+.sheetclose{width:44px;height:44px;margin:-20px -6px 0 0;border-radius:50%;border:1px solid var(--glass-b);background:var(--card2);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgb(0 0 0/.18)}
+.sheetclose.hide{display:none}
+.sheet>.sxwrap+*{padding-right:46px}
+.sheet::before{cursor:grab}
+.sheet{overscroll-behavior:contain;will-change:transform}
+
 .pad .guide.faint path{opacity:.35}
 .pad .done path{filter:url(#brush);stroke-width:5.6}
 .pad .flash path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:8;opacity:.0;animation:fl .6s ease-out}
@@ -1452,7 +1459,22 @@ function drawWords(){
  $('#wList').innerHTML=list.length?list.map(x=>`<li><span><span class="w jp">${esc(x.w)}</span> <span class="jp">${esc(x.r)}</span></span>${U.has(x.id)?'<span></span>':'<span class="pill">gesperrt</span>'}<span class="m">${esc(x.de)}</span></li>`).join(''):`<li class="mute">${q?'Nichts gefunden.':'Noch keine Wörter freigeschaltet. Mach Schritt 1, dann kommen die ersten.'}</li>`;
 }
 $('#wSearch').oninput=drawWords;
-function openSheet(h,lock){$('#sheetHost').onclick=null;$('#sheetHost').innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-modal="true">${h}<button class="btn ghost" id="sheetX" style="margin-top:14px">${lock?'Abbrechen':'Schließen'}</button></div>`;$('#scrim').onclick=$('#sheetX').onclick=closeSheet}
+function openSheet(h,lock){$('#sheetHost').onclick=null;$('#sheetHost').innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sxwrap"><button type="button" class="sheetclose" id="sheetX2" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${h}<button class="btn ghost" id="sheetX" style="margin-top:14px">${lock?'Abbrechen':'Schließen'}</button></div>`;$('#scrim').onclick=$('#sheetX').onclick=closeSheet;$('#sheetX2').onclick=()=>{const f=$('#scrim').onclick;if(f)f()};sheetSwipe($('#sheetHost .sheet'))}
+function sheetCanClose(){const x=$('#sheetX'),sc=$('#scrim');return !!(x&&sc&&sc.onclick&&!x.classList.contains('hide'))}
+function sheetSwipe(sh){
+ if(!sh)return;let sy=null,dy=0,drag=false,t0=0;const sc=$('#scrim');
+ const start=(y,tgt)=>{if(!sheetCanClose()||tgt.closest('.pad,input,select,textarea,.kgrid canvas')){sy=null;return}sy=y;dy=0;drag=false;t0=Date.now()};
+ const move=(y,ev)=>{if(sy===null)return;const d=y-sy;
+  if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;sh.style.transition='none';sc.style.transition='none'}else if(d<-6||sh.scrollTop>0){sy=null;return}else return}
+  if(ev.cancelable)ev.preventDefault();dy=Math.max(0,d);sh.style.transform=`translateY(${dy}px)`;sc.style.opacity=String(Math.max(.15,1-dy/450))};
+ const end=()=>{if(sy===null)return;sy=null;if(!drag)return;drag=false;const v=dy/Math.max(1,Date.now()-t0);
+  if(dy>110||(v>.55&&dy>40)){const f=sc.onclick;if(reduced){f&&f();return}sh.style.transition='transform .2s ease-in';sc.style.transition='opacity .2s';sh.style.transform='translateY(105%)';sc.style.opacity='0';setTimeout(()=>{if(document.body.contains(sh))f&&f()},190)}
+  else{sh.style.transition='transform .25s cubic-bezier(.2,1.3,.4,1)';sc.style.transition='opacity .25s';sh.style.transform='';sc.style.opacity=''}};
+ sh.addEventListener('touchstart',e=>start(e.touches[0].clientY,e.target),{passive:true});
+ sh.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});
+ sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+ sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const r=sh.getBoundingClientRect();if(e.clientY-r.top>44||e.target.closest('button'))return;start(e.clientY,e.target);const mm=ev=>move(ev.clientY,ev),mu=()=>{end();removeEventListener('pointermove',mm);removeEventListener('pointerup',mu)};addEventListener('pointermove',mm);addEventListener('pointerup',mu)});
+}
 function closeSheet(){$('#sheetHost').innerHTML='';$('#sheetHost').onclick=null;if(pad&&$('#lesson').classList.contains('hide')){pad.stop();pad=null}}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('#sheetHost').innerHTML){closeSheet();return}
@@ -1658,7 +1680,7 @@ const ONB=[
 function onboarding(i=0){
  const [k,t,p]=ONB[i];
  openSheet(`<div style="text-align:center"><div class="bigk jp" style="margin:0 auto">${k}</div><div class="mute" style="margin-top:12px">${i+1} von ${ONB.length}</div><h2 style="margin-top:4px">${t}</h2><p>${p}</p><button class="btn" id="onbN">${i<ONB.length-1?'Weiter':'Los geht\'s'}</button></div>`,true);
- $('#sheetX').classList.add('hide');$('#scrim').onclick=null;
+ $('#sheetX').classList.add('hide');$('#sheetX2').classList.add('hide');$('#scrim').onclick=null;
  $('#onbN').onclick=()=>{if(i<ONB.length-1)onboarding(i+1);else{S.onb=1;save('meta');closeSheet()}};
 }
 $('#showIntro').onclick=()=>{location.hash='#heute';onboarding(0)};
