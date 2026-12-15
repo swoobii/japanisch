@@ -346,7 +346,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.9. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-15.10. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -1478,10 +1478,9 @@ function kiLoad(){
 }
 async function kiSpeak(text){
  const c=kiCtx();if(!c)throw new Error('kein Audio');
- if(/^[\u3041-\u3096ー]{1,4}$/.test(text))text=text.replace(/[\u3041-\u3096]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
- if(/^[\u30a1-\u30faー]{1,3}$/.test(text))text=text+'、'+text+'。';
+ let short=false;if(/^[\u3041-\u3096\u30a1-\u30faー]{1,4}$/.test(text)){short=true;let w=text.replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));if(w==='は')w='ハ';else if(w==='へ')w='ヘ';text=[...w].length<=3?w+'、'+w+'。':w}
  const key=kiModel+'|'+text;let buf=kiCache.get(key);
- if(!buf){const r=await ki.synthesize(text,{language:'ja',lengthScale:kiModel==='tsukuyomi'?1.0:1.08});const sm=Float32Array.from(r.samples);let pk=0;for(let j=0;j<sm.length;j++){const v=Math.abs(sm[j]);if(v>pk)pk=v}const gn=pk>0?Math.min(4,.89/pk):1;if(gn>1.05)for(let j=0;j<sm.length;j++)sm[j]*=gn;buf=c.createBuffer(1,sm.length,r.sampleRate);buf.copyToChannel(sm,0);kiCache.set(key,buf);if(kiCache.size>60)kiCache.delete(kiCache.keys().next().value)}
+ if(!buf){const vq=x=>{let f=0;for(let i=0;i+441<x.length;i+=441){let e=0;for(let j=i;j<i+441;j++)e+=x[j]*x[j];if(Math.sqrt(e/441)>.01)f++}return f};let r=null,best=-1;for(let tr=0;tr<(short?3:1);tr++){const r0=await ki.synthesize(text,{language:'ja',lengthScale:kiModel==='tsukuyomi'?1.0:1.08});const q=short?vq(r0.samples):1;if(q>best){best=q;r=r0}if(!short||q>=14)break}const sm=Float32Array.from(r.samples);let pk=0;for(let j=0;j<sm.length;j++){const v=Math.abs(sm[j]);if(v>pk)pk=v}const gn=pk>0?Math.min(4,.89/pk):1;if(gn>1.05)for(let j=0;j<sm.length;j++)sm[j]*=gn;buf=c.createBuffer(1,sm.length,r.sampleRate);buf.copyToChannel(sm,0);kiCache.set(key,buf);if(kiCache.size>60)kiCache.delete(kiCache.keys().next().value)}
  if(c.state!=='running')await c.resume();
  try{kiSrc&&kiSrc.stop()}catch(_){}try{speechSynthesis.cancel()}catch(_){}
  const src=c.createBufferSource();src.buffer=buf;if(kiModel==='tsukuyomi')src.playbackRate.value=.9;src.connect(c.destination);kiSrc=src;
