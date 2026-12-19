@@ -346,7 +346,7 @@ header h1{font-size:24px;margin-top:2px;font-weight:900}
  <div class="pnav" role="navigation" aria-label="Profil-Abschnitte"><a href="#p-stat" data-jump>Statistik</a><a href="#p-log" data-jump>Tagebuch</a><a href="#p-pause" data-jump>Pause</a><a href="#p-set" data-jump>Einstellungen</a><a href="#p-imp" data-jump>Vokabelbox-Import</a><a href="#p-bk" data-jump>Sicherung</a></div>
  <section class="card">
   <h3>Woraus sich dein Niveau ergibt</h3>
-  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-16.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
+  <p class="mute" style="margin:4px 0 0">App-Version 2026-12-19.1. Gezählt wird, was du in der App nachweislich kannst: Kanji und Wörter nach mindestens zwei richtigen Abfragen, Grammatik nach deiner Einschätzung.</p>
   <div class="parts" id="pParts"></div>
  </section>
  <section class="card" id="p-stat">
@@ -815,7 +815,8 @@ const ldP=()=>{const p=S.ld.p||{};let j2=p.j2;if(j2==null){const k=LD2.findIndex
 const ldPct=()=>Math.min(100,Math.round(ldP().j2/LD2_N*100));
 const ldRevT=p=>Math.min(p.rt,p.j2);
 const ldPhase=()=>{const p=ldP();return p.j1<LD1.length?'j1':p.j2r<ldRevT(p)?'j2r':p.j2<LD2_N?'j2':'done'};
-function chunk(c,a,lim){const sec=CRS[c].sec,end=Math.min(sec.find(e=>e>a)||lim,lim),rem=end-a,n=rem<=7?rem:Math.ceil(rem/2);return[a,a+n]}
+const LD_MAX=5;
+function chunk(c,a,lim){const sec=CRS[c].sec,end=Math.min(sec.find(e=>e>a)||lim,lim),rem=end-a,days=Math.ceil(rem/LD_MAX),n=days?Math.ceil(rem/days):0;return[a,a+n]}
 function revTask(c,a,b,ph){const U=CRS[c].u,test=CRS[c].sec.includes(b);
  return{ph,a,b,c2:c,t:CRS[c].n+' wiederholen: Einheit '+(a+1)+(b-a>1?' bis '+b:''),p:'Mach in jeder Einheit nur die letzte Lektion. Sitzt etwas nicht, mach die ganze Einheit.'+(test?' Zum Schluss den „TEST OUT“ unter „'+U[b-1][0]+'“.':''),c:U.slice(a,b).map((x,i)=>uLabel(c,a+i)).join(' · ')}}
 function ldTask(w,dow){
